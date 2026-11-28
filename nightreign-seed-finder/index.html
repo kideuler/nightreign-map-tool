@@ -1,0 +1,1095 @@
+<title>Nightreign Seed Finder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Cinzel:wght@600;700&display=swap">
+<style>
+/* Layout: a field-map console. The square map of Limveld is the stage (left on desktop, mid-page on phones);
+   one narrow command column holds the pickers, the single question being asked, and the seed result. */
+:root {
+  --night: #0b0e16;      /* page ground */
+  --slate: #131927;      /* raised surfaces */
+  --slate-hi: #1b2335;   /* hover surface */
+  --rim: #2a3346;        /* hairlines */
+  --sea: #101a2b;        /* water behind the map */
+  --ash: #ece6d6;        /* primary text */
+  --fog: #9ba3b7;        /* secondary text */
+  --gold: #dcb76d;       /* selection, seed number, markers */
+  --gold-ink: #17120a;   /* text on gold */
+  --gold-wash: rgba(220, 183, 109, .15);
+  --rune: #8ea6ff;       /* night circles, focus */
+  --ember: #e5583f;      /* errors */
+  --label: #f6f1e4;      /* map label fill */
+  --halo: rgba(8, 10, 16, .92);
+  --display: "Cinzel", "Trajan Pro", "Palatino Linotype", Georgia, serif;
+  --body: "Barlow", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --cond: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --r: 10px;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ash);
+  font: 15px/1.45 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; }
+a { color: var(--gold); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--rune); outline-offset: 2px; }
+
+.app {
+  display: grid;
+  gap: 14px;
+  padding-block: 14px 22px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "bar" "pick" "map" "lower";
+}
+
+/* header */
+.bar { grid-area: bar; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: grid; gap: 3px; }
+.brand small { font: 600 11px/1 var(--cond); letter-spacing: .22em; text-transform: uppercase; color: var(--fog); }
+.brand b { font: 700 22px/1 var(--display); letter-spacing: .04em; }
+.bar-actions { display: flex; gap: 8px; }
+.btn {
+  appearance: none; border: 1px solid var(--rim); background: var(--slate); border-radius: 8px;
+  min-height: 38px; padding: 0 13px; cursor: pointer;
+  font: 600 15px/1 var(--cond); letter-spacing: .04em;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.btn:hover { background: var(--slate-hi); }
+.btn:disabled { opacity: .38; cursor: default; background: var(--slate); }
+.btn.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+
+/* pickers */
+.pickers { grid-area: pick; display: grid; gap: 14px; }
+.field-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.eyebrow { font: 600 12px/1 var(--cond); letter-spacing: .18em; text-transform: uppercase; color: var(--fog); }
+.hint { font: 500 13px/1 var(--cond); color: var(--fog); }
+.nl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.nl {
+  appearance: none; text-align: left; cursor: pointer;
+  border: 1px solid var(--rim); background: var(--slate); border-radius: 8px;
+  padding: 7px 8px 8px; display: grid; gap: 2px; align-content: start;
+}
+.nl b { font: 700 16px/1.1 var(--cond); letter-spacing: .02em; }
+.nl span { font: 500 12.5px/1.15 var(--cond); color: var(--fog); }
+.nl:hover { background: var(--slate-hi); }
+.nl[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-wash); }
+.nl[aria-pressed="true"] b { color: var(--gold); }
+.nl-now {
+  display: none; width: 100%; appearance: none; cursor: pointer; text-align: left;
+  border: 1px solid var(--gold); background: var(--gold-wash); border-radius: 8px;
+  padding: 9px 12px; align-items: baseline; gap: 10px;
+}
+.nl-now b { font: 700 17px/1 var(--cond); color: var(--gold); }
+.nl-now span { font: 500 14px/1 var(--cond); color: var(--fog); }
+.nl-now em { margin-left: auto; font: 600 14px/1 var(--cond); font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
+.se-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.se {
+  appearance: none; cursor: pointer; border: 1px solid var(--rim); background: var(--slate); border-radius: 8px;
+  padding: 5px 5px 6px; display: grid; gap: 5px; justify-items: center; align-content: start;
+}
+.se i { display: block; width: 100%; aspect-ratio: 1 / 1; max-width: 100%; border-radius: 5px; background: var(--sea) center / cover no-repeat; }
+.se[data-se="0"] i { background-image: url("maps/thumb-default.webp"); }
+.se[data-se="1"] i { background-image: url("maps/thumb-mountaintop.webp"); }
+.se[data-se="2"] i { background-image: url("maps/thumb-crater.webp"); }
+.se[data-se="3"] i { background-image: url("maps/thumb-rotted-woods.webp"); }
+.se[data-se="4"] i { background-image: url("maps/thumb-noklateo.webp"); }
+.se span { font: 600 13px/1.1 var(--cond); text-align: center; color: var(--fog); }
+.se:hover { background: var(--slate-hi); }
+.se[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-wash); }
+.se[aria-pressed="true"] span { color: var(--gold); }
+
+/* map stage */
+.stage {
+  grid-area: map; position: relative; width: 100%; max-width: 100%; aspect-ratio: 1 / 1; max-height: 82vh;
+  border: 1px solid var(--rim); border-radius: var(--r); overflow: hidden;
+  background: radial-gradient(120% 120% at 50% 45%, #182843 0%, var(--sea) 55%, #090e19 100%);
+}
+.stage::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(220, 183, 109, .12), inset 0 0 70px rgba(0, 0, 0, .45);
+}
+.stage svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.stage.zoomed svg { touch-action: none; }
+.stage.dragging svg { cursor: grabbing; }
+.map-msg { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; pointer-events: none; z-index: 2; }
+.map-msg > div {
+  background: rgba(11, 14, 22, .88); border: 1px solid var(--rim); border-radius: 999px;
+  padding: 7px 13px; font: 600 14px/1.15 var(--cond); letter-spacing: .03em;
+}
+.map-msg .seedtag { border-radius: 9px; padding: 7px 13px 9px; display: grid; gap: 3px; border-color: rgba(220, 183, 109, .45); }
+.seedtag small { font: 600 11px/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--fog); }
+.seedtag b { font: 700 30px/1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
+.map-tools { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 2; }
+.tool {
+  appearance: none; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--rim); background: rgba(19, 25, 39, .9);
+  font: 600 15px/1 var(--cond); letter-spacing: .04em; display: grid; place-items: center;
+}
+.tool.sym { font-size: 21px; padding: 0; }
+.tool:hover { background: var(--slate-hi); }
+.tool[aria-pressed="true"] { color: var(--gold); border-color: rgba(220, 183, 109, .55); }
+.tip {
+  position: absolute; z-index: 3; transform: translateX(-50%); max-width: 250px; pointer-events: none;
+  background: rgba(11, 14, 22, .96); border: 1px solid var(--rim); border-radius: 8px; padding: 7px 10px;
+  font-size: 14px; line-height: 1.25; box-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+}
+.tip b { display: block; font-weight: 600; }
+.tip span { display: block; color: var(--fog); font: 500 13px/1.25 var(--cond); margin-top: 2px; }
+
+/* svg layers */
+#map .lbl {
+  font-family: var(--cond); font-weight: 600; font-size: var(--lf, 20px);
+  fill: var(--label); stroke: var(--halo); stroke-width: var(--lsw, 6px); stroke-linejoin: round;
+  paint-order: stroke; text-anchor: middle; pointer-events: none;
+}
+#map .lbl.side-start { text-anchor: start; }
+#map .lbl.side-end { text-anchor: end; }
+#map.nolabels .lbl { display: none; }
+#map .poi { cursor: pointer; }
+#map .poi.dim { opacity: .78; }
+#map .poi.answered image { filter: drop-shadow(0 0 6px rgba(220, 183, 109, .9)); }
+#map .dotcamp { fill: #efe4c4; stroke: #1a140b; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+#map .nring .glow { fill: rgba(142, 166, 255, .16); stroke: rgba(142, 166, 255, .35); stroke-width: 10; vector-effect: non-scaling-stroke; }
+#map .nring .line { fill: none; stroke: var(--rune); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+#map .nring.n2 .line { stroke-dasharray: 7 5; }
+#map .ringlbl { fill: #e3e9ff; }
+#map .spawn { cursor: pointer; }
+#map .spawn .hit { fill: transparent; }
+#map .spawn .dot { fill: var(--gold); stroke: #120e06; stroke-width: 2.5; }
+#map .spawn .halo { fill: none; stroke: var(--gold); stroke-width: 2.5; }
+#map .spawn .pulse, #map .qmark .pulse {
+  fill: none; stroke: var(--gold); stroke-width: 2.5;
+  transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-out infinite;
+}
+#map .spawn .name {
+  font: 600 14px var(--cond); fill: #fff; stroke: var(--halo); stroke-width: 4; paint-order: stroke;
+  text-anchor: middle; pointer-events: none; opacity: 0; transition: opacity .12s;
+}
+#map .spawn:hover .dot, #map .spawn.hot .dot { fill: #fff2cf; }
+#map .spawn:hover .name, #map .spawn.hot .name, #map .spawn:focus-visible .name, #map .spawn.chosen .name { opacity: 1; }
+#map .spawn:focus { outline: none; }
+#map .spawn:focus-visible .dot { stroke: var(--rune); stroke-width: 4; }
+#map .spawn.preview { opacity: .45; pointer-events: none; }
+#map .spawn.preview .pulse { display: none; }
+#map .spawn.chosen { pointer-events: none; }
+#map .qmark .ringc { fill: rgba(220, 183, 109, .2); stroke: var(--gold); stroke-width: 3; }
+#map .qmark text { font: 700 22px var(--display); fill: var(--gold); stroke: var(--halo); stroke-width: 3; paint-order: stroke; text-anchor: middle; dominant-baseline: central; }
+@keyframes pulse { 0% { transform: scale(.7); opacity: .95; } 100% { transform: scale(2.2); opacity: 0; } }
+
+/* card */
+.card {
+  background: var(--slate); border: 1px solid var(--rim); border-radius: var(--r);
+  padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0;
+}
+.card h2 { margin: 0; font: 700 21px/1.2 var(--display); letter-spacing: .02em; text-wrap: balance; }
+.card h2 em { font-style: normal; color: var(--gold); }
+.card p { margin: 0; color: var(--fog); max-width: 62ch; }
+.count { font: 600 13px/1.2 var(--cond); letter-spacing: .12em; text-transform: uppercase; color: var(--fog); }
+.count b { color: var(--ash); font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  appearance: none; cursor: pointer; border: 1px solid var(--rim); background: var(--night);
+  border-radius: 999px; padding: 7px 12px; font: 500 14.5px/1.1 var(--cond);
+}
+.chip:hover, .chip.hot { border-color: var(--gold); color: var(--gold); }
+.chip.seed { font-weight: 600; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+.answers { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; }
+.answers.n2 { --n: 2; }
+.answers.n4 { --n: 4; gap: 6px; }
+.answers.n4 .ans { padding: 12px 4px 10px; }
+.answers.n4 .ans img, .answers.n4 .ans .noicon { width: 46px; height: 46px; }
+.answers.n4 .ans span { font-size: 14.5px; }
+.ans {
+  appearance: none; cursor: pointer; position: relative; border: 1px solid var(--rim); background: var(--night);
+  border-radius: 10px; padding: 12px 6px 10px; display: grid; justify-items: center; gap: 7px;
+}
+.ans img { width: 56px; height: 56px; object-fit: contain; }
+.ans .noicon { width: 56px; height: 56px; display: grid; place-items: center; }
+.ans .noicon::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #efe4c4; box-shadow: 0 0 0 2px #1a140b; }
+.ans span { font: 600 16px/1.1 var(--cond); text-align: center; }
+.ans small { display: block; font: 500 12.5px/1 var(--cond); color: var(--fog); margin-top: 2px; }
+.ans kbd { position: absolute; top: 6px; left: 8px; font: 600 12px/1 var(--cond); color: var(--fog); }
+.ans:hover { border-color: var(--gold); background: var(--slate-hi); }
+.linkbtn {
+  appearance: none; background: none; border: 0; padding: 2px 0; justify-self: start; cursor: pointer;
+  color: var(--fog); font: 500 14.5px/1.3 var(--body); text-decoration: underline; text-underline-offset: 3px;
+}
+.linkbtn:hover { color: var(--ash); }
+.cands { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--rim); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: st; display: grid; gap: 9px; }
+.steps li { counter-increment: st; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: baseline; color: var(--fog); }
+.steps li::before { content: counter(st); font: 700 16px/1 var(--display); color: var(--gold); }
+.steps b { color: var(--ash); font-weight: 600; }
+.seed-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.seed-num { font: 700 58px/.9 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; letter-spacing: .02em; margin-top: 6px; }
+.seed-meta { font: 500 15px/1.35 var(--cond); color: var(--fog); padding-bottom: 2px; }
+.seed-meta b { color: var(--ash); font-weight: 600; }
+.note { font-size: 14px; }
+.facts { margin: 0; border-top: 1px solid var(--rim); }
+.facts > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--rim); }
+.facts dt { font: 600 12px/1.6 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--fog); }
+.facts dd { margin: 0; font-weight: 500; min-width: 0; }
+.facts dd small { display: block; color: var(--fog); font: 500 14px/1.3 var(--cond); margin-top: 1px; }
+details.all summary { cursor: pointer; font: 600 14px/1.2 var(--cond); letter-spacing: .08em; text-transform: uppercase; color: var(--fog); }
+details.all summary:hover { color: var(--ash); }
+details.all h3 { margin: 14px 0 4px; font: 600 12px/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+details.all ul { list-style: none; margin: 0; padding: 0; }
+details.all li button {
+  appearance: none; background: none; border: 0; border-bottom: 1px solid rgba(42, 51, 70, .6); cursor: pointer;
+  width: 100%; padding: 5px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left; font-size: 14.5px;
+}
+details.all li button:hover span:first-child { color: var(--gold); }
+details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 var(--cond); text-align: right; }
+
+/* footer */
+.foot { display: grid; gap: 5px; font-size: 12.5px; line-height: 1.45; color: var(--fog); }
+.foot p { margin: 0; }
+.foot a { color: var(--ash); }
+@media (hover: none) { .ans kbd, .keys { display: none; } }
+
+.field.nl.set:not(.open) .nl-grid { display: none; }
+.field.nl.set:not(.open) .nl-now { display: flex; }
+.lower { grid-area: lower; display: grid; gap: 14px; align-content: start; min-width: 0; }
+@media (min-width: 900px) {
+  .app {
+    height: 100%; column-gap: 22px;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "map bar" "map pick" "map lower";
+  }
+  .stage { aspect-ratio: auto; height: 100%; max-height: none; min-height: 0; }
+  .lower { min-height: 0; overflow: auto; overscroll-behavior: contain; padding-bottom: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #map .spawn .pulse, #map .qmark .pulse { animation: none; opacity: .6; transform: scale(1.5); }
+  #map .spawn .name { transition: none; }
+}
+</style>
+
+<div class="app">
+  <header class="bar">
+    <div class="brand"><small>Elden Ring Nightreign</small><b>Seed Finder</b></div>
+    <div class="bar-actions">
+      <button class="btn" id="undoBtn" type="button" disabled>Undo</button>
+      <button class="btn" id="newBtn" type="button">New run</button>
+    </div>
+  </header>
+
+  <section class="pickers" aria-label="Run setup">
+    <div class="field nl" id="nlField">
+      <div class="field-head"><span class="eyebrow" id="nlLabel">Nightlord</span></div>
+      <button class="nl-now" id="nlNow" type="button" aria-label="Change Nightlord"></button>
+      <div class="nl-grid" id="nlGrid" role="group" aria-labelledby="nlLabel"></div>
+    </div>
+    <div class="field">
+      <div class="field-head"><span class="eyebrow" id="seLabel">Shifting Earth</span><span class="hint">Pick the map that matches yours</span></div>
+      <div class="se-row" id="seRow" role="group" aria-labelledby="seLabel"></div>
+    </div>
+  </section>
+
+  <section class="stage" id="stage" aria-label="Map of Limveld">
+    <svg id="map" viewBox="0 0 1536 1536" xmlns="http://www.w3.org/2000/svg">
+      <image id="baseMap" x="0" y="0" width="1536" height="1536" href="maps/default.webp"></image>
+      <g id="lRings"></g>
+      <g id="lPoi"></g>
+      <g id="lSpawn"></g>
+      <g id="lQ"></g>
+    </svg>
+    <div class="map-msg" id="mapMsg"></div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="map-tools">
+      <button class="tool" id="namesBtn" type="button" aria-pressed="true" title="Show place names (L)">Names</button>
+      <button class="tool sym" id="zOut" type="button" aria-label="Zoom out">&minus;</button>
+      <button class="tool sym" id="zIn" type="button" aria-label="Zoom in">+</button>
+      <button class="tool" id="zFit" type="button" title="Show the whole map">Fit</button>
+    </div>
+  </section>
+
+  <div class="lower" id="lower">
+    <section class="card" id="card" aria-live="polite"></section>
+
+    <footer class="foot">
+      <p>Base game only: 8 Nightlords, 320 seeds. DLC Nightlords and the Great Hollow aren’t covered. Seed numbers and layouts come from <a href="https://thefifthmatt.github.io/nightreign/" target="_blank" rel="noopener">thefifthmatt’s Nightreign map patterns</a>.</p>
+      <p>Map art: game textures via <a href="https://github.com/RandomAlicia/nightreign-mapgen" target="_blank" rel="noopener">nightreign-mapgen</a>. Fan-made, not affiliated with FromSoftware or Bandai Namco.</p>
+      <p class="keys">Keys: 1–4 answer · 0 not sure · Z undo · N new run · L names · + − zoom</p>
+    </footer>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+/* Seed engine: pure functions over window.NR (no DOM). */
+window.NRF = (() => {
+  'use strict';
+  const NR = window.NR;
+  if (!NR) return null;
+  const V = NR.vocab;
+  const MAJ = ['Fort', 'Great Church', 'Ruins', 'Camp'];
+  const MIN = ['Church', "Sorcerer's Rise", 'Township', 'Small Camp'];
+  const split2 = v => { const i = v.indexOf(' - '); return i < 0 ? [v, ''] : [v.slice(0, i), v.slice(i + 3)]; };
+  // The icon type the in-game map shows at a base slot, or null when that slot can't be asked about.
+  function answerOf(s, kind, j) {
+    if (kind === 'major') {
+      const t = split2(V.major[s[j]])[0];
+      return t === '' || t === 'Map Event' ? null : t;
+    }
+    const t = split2(V.minor[s[j]])[0];
+    if (t === '') return null;
+    return t === "Difficult Sorcerer's Rise" ? "Sorcerer's Rise" : t;
+  }
+  function filter(st) {
+    if (st.nl === null || st.nl === undefined) return [];
+    let c = NR.seeds.filter(s => s[1] === st.nl && s[2] === st.se);
+    if (st.spawn > 0) c = c.filter(s => s[3] === st.spawn);
+    for (const a of st.answers || []) c = c.filter(s => answerOf(s, a.kind, a.j) === a.value);
+    return c;
+  }
+  // Best single question: the base slot whose icon splits the candidates most evenly. Major bases first.
+  function bestQuestion(c, st) {
+    const skipped = (st && st.skipped) || [], asked = (st && st.answers) || [];
+    const tiers = [['major', 11, 26, MAJ], ['minor', 27, 37, MIN]];
+    for (const [kind, j0, j1, order] of tiers) {
+      let best = null;
+      for (let j = j0; j <= j1; j++) {
+        const key = kind + j;
+        if (skipped.includes(key) || asked.some(a => a.kind === kind && a.j === j)) continue;
+        const parts = new Map();
+        let ok = true;
+        for (const s of c) {
+          const a = answerOf(s, kind, j);
+          if (a === null) { ok = false; break; }
+          parts.set(a, (parts.get(a) || 0) + 1);
+        }
+        if (!ok || parts.size < 2) continue;
+        let score = 0;
+        for (const n of parts.values()) score += n * n;
+        if (!best || score < best.score) {
+          best = { kind, j, key, score, options: [...parts.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b)) };
+        }
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+  return { split2, answerOf, filter, bestQuestion };
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const NR = window.NR, F = window.NRF;
+  const card = document.getElementById('card');
+  if (!NR || !F) {
+    card.innerHTML = '<h2>Seed data didn’t load</h2><p>Reload the page to try again.</p>';
+    return;
+  }
+  const V = NR.vocab, G = NR.geo, SEEDS = NR.seeds;
+  const BY_ID = new Map(SEEDS.map(s => [s[0], s]));
+  const NL_EPI = ['Tricephalos', 'Gaping Jaw', 'Sentient Pest', 'Augur', 'Equilibrious Beast', 'Darkdrift Knight', 'Fissure in the Fog', 'Night Aspect'];
+  const SE = [
+    { name: 'None', long: 'No Shifting Earth', file: 'default', hint: 'Standard Limveld' },
+    { name: 'Mountaintop', long: 'Mountaintop', file: 'mountaintop', hint: 'Snowy mountaintop in the northwest' },
+    { name: 'Crater', long: 'Crater', file: 'crater', hint: 'Volcanic crater in the north' },
+    { name: 'Rotted Woods', long: 'Rotted Woods', file: 'rotted-woods', hint: 'Scarlet rot woods in the southeast' },
+    { name: 'Noklateo', long: 'Noklateo', file: 'noklateo', hint: 'Noklateo, the Shrouded City, in the southwest' },
+  ];
+  const ICON_WH = {
+    blessing: [128, 128], 'boss-elite': [128, 107], boss: [120, 110], camp: [128, 87], castle: [128, 128],
+    church: [95, 128], event: [128, 128], evergaol: [128, 128], fort: [128, 97], 'great-church': [128, 109],
+    merchant: [85, 105], 'rise-difficult': [69, 128], rise: [58, 128], ruins: [128, 96], township: [128, 58],
+  };
+  const TYPE_ICON = { Fort: 'fort', 'Great Church': 'great-church', Ruins: 'ruins', Camp: 'camp', Church: 'church', "Sorcerer's Rise": 'rise', Township: 'township' };
+  const CAT_ORDER = ['Castle', 'Forts', 'Great Churches', 'Ruins', 'Camps', 'Event sites', 'Churches', "Sorcerer's Rises", 'Townships', 'Small camps', 'Evergaols', 'Field bosses', 'Shifting Earth', 'Other'];
+  const LABEL_K = 0.36, MAX_ZOOM = 6;
+
+  const $ = id => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg', XL = 'http://www.w3.org/1999/xlink';
+  const svg = $('map'), stage = $('stage'), tip = $('tip'), msg = $('mapMsg'), baseImg = $('baseMap');
+  const L = { rings: $('lRings'), poi: $('lPoi'), spawn: $('lSpawn'), q: $('lQ') };
+  const nlGrid = $('nlGrid'), nlNow = $('nlNow'), nlField = $('nlField'), seRow = $('seRow');
+  const undoBtn = $('undoBtn'), namesBtn = $('namesBtn');
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const pad3 = n => String(n).padStart(3, '0');
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function setHref(img, url) {
+    img.setAttribute('href', url);
+    img.setAttributeNS(XL, 'xlink:href', url);
+  }
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } },
+  };
+
+  // ---------- state ----------
+  let S = { nl: null, se: 0, spawn: null, answers: [], skipped: [], pick: null };
+  const hist = [];
+  let cur = { phase: 'nl', cands: [] };
+  let nlOpen = false;
+  let labelsOn = store.get('nrsf.labels') !== 'off';
+  let poiEls = [];
+  const savedNl = parseInt(store.get('nrsf.nl'), 10);
+  if (savedNl >= 0 && savedNl < V.nl.length) S.nl = savedNl;
+
+  function commit(fn) {
+    hist.push(JSON.stringify(S));
+    if (hist.length > 100) hist.shift();
+    fn(S);
+    render();
+  }
+  function undo() {
+    if (!hist.length) return;
+    S = JSON.parse(hist.pop());
+    nlOpen = false;
+    render();
+  }
+  function isFresh() { return S.se === 0 && S.spawn === null && S.pick === null && !S.answers.length && !S.skipped.length; }
+  function newRun() {
+    if (!isFresh()) commit(s => { s.se = 0; s.spawn = null; s.answers = []; s.skipped = []; s.pick = null; });
+    fitView();
+  }
+  function spawnStillValid(st) {
+    return st.spawn > 0 && F.filter({ nl: st.nl, se: st.se, spawn: st.spawn, answers: [] }).length > 0;
+  }
+  function chooseNl(i) {
+    store.set('nrsf.nl', String(i));
+    nlOpen = false;
+    if (S.nl === i) { render(); return; }
+    commit(s => {
+      s.nl = i; s.answers = []; s.skipped = []; s.pick = null;
+      if (!spawnStillValid(s)) s.spawn = s.spawn === -1 ? -1 : null;
+    });
+  }
+  function chooseSe(i) {
+    if (S.se === i) return;
+    commit(s => {
+      s.se = i; s.answers = []; s.skipped = []; s.pick = null;
+      if (!spawnStillValid(s)) s.spawn = s.spawn === -1 ? -1 : null;
+    });
+  }
+  function chooseSpawn(i) { commit(s => { s.spawn = i; s.answers = []; s.skipped = []; s.pick = null; }); }
+  function answer(value) {
+    const q = cur.q;
+    if (!q) return;
+    commit(s => { s.answers.push({ kind: q.kind, j: q.j, value }); });
+  }
+  function skip() {
+    const q = cur.q;
+    if (!q) return;
+    commit(s => { s.skipped.push(q.key); });
+  }
+  function pickSeed(id) { commit(s => { s.pick = id; }); }
+
+  function derive() {
+    if (S.nl === null) return { phase: 'nl', cands: [] };
+    if (S.pick !== null && BY_ID.has(S.pick)) return { phase: 'result', seed: BY_ID.get(S.pick), cands: F.filter(S), picked: true };
+    if (S.spawn === null) return { phase: 'spawn', cands: F.filter({ nl: S.nl, se: S.se, spawn: 0, answers: [] }) };
+    const c = F.filter(S);
+    if (!c.length) return { phase: 'none', cands: c };
+    if (c.length === 1) return { phase: 'result', seed: c[0], cands: c };
+    const q = F.bestQuestion(c, S);
+    return q ? { phase: 'question', q, cands: c } : { phase: 'stuck', cands: c };
+  }
+  function validSpawns(c) {
+    return [...new Set(c.map(s => s[3]))].filter(i => i > 0).sort((a, b) => V.spawn[a].localeCompare(V.spawn[b]));
+  }
+  function slotPos(kind, j) { return kind === 'major' ? G.major[j - 11] : G.minor[j - 27]; }
+
+  // ---------- what a seed puts on the map ----------
+  function eventText(s) {
+    const e = V.event[s[4]];
+    if (!e) return { short: '', long: 'None' };
+    const m = /^Day (\d) (.+)$/.exec(e);
+    if (!m) return { short: e, long: e };
+    if (m[2] === 'Extra Night Boss' && V.boss[s[7]]) return { short: m[2], long: `Extra night boss on day ${m[1]}: ${V.boss[s[7]]}` };
+    return { short: m[2], long: `${m[2]}, day ${m[1]}` };
+  }
+  function buildPois(s) {
+    const P = [];
+    const se = V.se[s[2]];
+    const elite = k => (s[68] >> k) & 1;
+    const castle = V.castle[s[10]];
+    if (castle) P.push({ slot: 'castle', q: 1, x: G.castle[0], y: G.castle[1], icon: 'castle', sc: 1.55, nolabel: true, label: 'Castle', sub: `Castle · ${castle}`, kind: 'Castle', where: 'Castle', cat: 'Castle', vis: 'castle' });
+    G.major.forEach(([where, x, y], i) => {
+      const j = 11 + i, v = V.major[s[j]];
+      if (!v) return;
+      const [t, name] = F.split2(v);
+      if (t === 'Map Event') {
+        const ev = eventText(s).short || 'Map event';
+        P.push({ slot: 'major' + j, q: 1, x, y, icon: 'event', sc: 1, label: ev, sub: `Event site · ${where}`, kind: 'Event site', where, cat: 'Event sites', vis: 'event' });
+        return;
+      }
+      const cat = t === 'Great Church' ? 'Great Churches' : t === 'Ruins' ? 'Ruins' : t + 's';
+      P.push({ slot: 'major' + j, q: 1, x, y, icon: TYPE_ICON[t], sc: 1.15, label: name, sub: `${t} · ${where}`, kind: t, where, cat, vis: t });
+    });
+    G.minor.forEach(([where, x, y], i) => {
+      const j = 27 + i, v = V.minor[s[j]];
+      if (!v) return;
+      const [t, name] = F.split2(v);
+      const base = { slot: 'minor' + j, q: 1, x, y, where };
+      if (t === 'Small Camp') P.push({ ...base, icon: null, dot: true, sc: 1, label: name, sub: `Small camp · ${where}`, kind: 'Small camp', cat: 'Small camps', vis: t });
+      else if (t === 'Church') P.push({ ...base, icon: 'church', sc: .95, label: name === 'Rats' ? 'Church (rats)' : 'Church', sub: `Church · ${where}`, kind: 'Church', cat: 'Churches', vis: t });
+      else if (t === 'Township') P.push({ ...base, icon: 'township', sc: 1.1, label: 'Township', sub: `Township · ${where}`, kind: 'Township', cat: 'Townships', vis: t });
+      else {
+        const hard = t.startsWith('Difficult');
+        P.push({ ...base, icon: hard ? 'rise-difficult' : 'rise', sc: 1, label: name, multi: hard, sub: `${t} · ${where}`, kind: t, cat: "Sorcerer's Rises", vis: hard ? 'hard-rise' : 'rise' });
+      }
+    });
+    G.evergaol.forEach(([where, x, y], i) => {
+      const v = V.evergaol[s[38 + i]];
+      if (v) P.push({ slot: 'eg' + i, q: 1, x, y, icon: 'evergaol', sc: .85, label: v, sub: `Evergaol · ${where}`, kind: 'Evergaol', where, cat: 'Evergaols', vis: 'evergaol' });
+    });
+    const boss = (j, where, x, y, sub, anchor) => {
+      const v = V.field[s[j]];
+      if (!v) return;
+      const red = elite(j - 45);
+      P.push({ slot: 'f' + j, q: 1, x, y, icon: red ? 'boss-elite' : 'boss', sc: .8, label: v, sub: sub + (red ? ' · red marker' : ''), kind: red ? 'Field boss (red marker)' : 'Field boss', where, cat: 'Field bosses', vis: red ? 'elite' : 'boss', anchor });
+    };
+    G.field.forEach(([where, x, y], i) => {
+      const j = 45 + i;
+      boss(j, where, x, y, j === 45 ? 'Castle basement boss' : `Field boss · ${where}`, j === 45 ? 'start' : j === 46 ? 'end' : null);
+    });
+    G.rw.forEach(([where, x, y], i) => boss(57 + i, `Rotted Woods ${where.toLowerCase()}`, x, y, `Rotted Woods field boss · ${where}`, null));
+    (G.fixed[se] || []).forEach(([name, kind, x, y, red], i) => {
+      const icon = kind === 'field' ? (red ? 'boss-elite' : 'boss') : kind === 'Ruins' ? 'ruins' : kind === 'Church' ? 'church' : 'fort';
+      const kindName = kind === 'field' ? 'Field boss' : kind;
+      P.push({ slot: 'fx' + i, q: 1, x, y, icon, sc: kind === 'field' ? .8 : 1.1, label: name, sub: `${kindName} · ${se}`, kind: kindName, where: se, cat: 'Shifting Earth', vis: icon });
+    });
+    const merchant = V.merchant[s[67]];
+    if (merchant && G.merchant[merchant]) P.push({ slot: 'merchant', x: G.merchant[merchant][0], y: G.merchant[merchant][1], icon: 'merchant', sc: .8, label: 'Merchant', sub: `Scale-Bearing Merchant · ${merchant}`, kind: 'Merchant', where: merchant, cat: 'Other', vis: 'merchant' });
+    const bless = V.blessing[s[65]];
+    if (bless && G.blessing[bless]) P.push({ slot: 'blessing', x: G.blessing[bless][0], y: G.blessing[bless][1], icon: 'blessing', sc: .8, label: 'Rot Blessing', sub: `Rot Blessing · ${bless}`, kind: 'Rot Blessing', where: bless, cat: 'Other', vis: 'blessing' });
+    const frenzy = V.frenzy[s[66]];
+    if (frenzy && G.frenzy[frenzy]) P.push({ slot: 'frenzy', x: G.frenzy[frenzy][0], y: G.frenzy[frenzy][1], icon: 'event', sc: .9, label: 'Frenzy Tower', sub: `Frenzy Tower · ${frenzy}`, kind: 'Frenzy Tower', where: frenzy, cat: 'Other', vis: 'frenzy' });
+    return P;
+  }
+  // Places every remaining candidate agrees on: drawn faintly while a question is open.
+  function knownPois(c) {
+    const lists = c.map(buildPois);
+    const sig = p => p.slot + '|' + p.vis;
+    const n = new Map();
+    for (const list of lists) for (const p of list) n.set(sig(p), (n.get(sig(p)) || 0) + 1);
+    return lists[0].filter(p => p.q && n.get(sig(p)) === c.length);
+  }
+  function lines(label, multi) {
+    if (multi) return label.split(', ');
+    if (label.length <= 14) return [label];
+    const mid = label.length / 2;
+    let best = -1;
+    for (let i = 0; i < label.length; i++) {
+      if (label[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i;
+    }
+    return best < 0 ? [label] : [label.slice(0, best), label.slice(best + 1)];
+  }
+
+  // ---------- map drawing ----------
+  function drawPoi(p, o) {
+    const g = el('g', { class: 'poi' + (o.dim ? ' dim' : '') + (o.answered ? ' answered' : ''), transform: `translate(${p.x} ${p.y})` }, L.poi);
+    g.__tip = o.typeOnly ? { label: p.kind, sub: p.where } : { label: p.label, sub: p.sub };
+    g.__xy = [p.x, p.y];
+    let shape;
+    if (p.icon) {
+      shape = el('image', { preserveAspectRatio: 'xMidYMid meet' }, g);
+      setHref(shape, `icons/${p.icon}.webp`);
+    } else {
+      shape = el('circle', { class: 'dotcamp' }, g);
+    }
+    let txt = null;
+    if (o.label && p.label && !p.nolabel) {
+      txt = el('text', { class: 'lbl' + (p.anchor ? ' side-' + p.anchor : '') }, g);
+      lines(p.label, p.multi).forEach((ln, i) => {
+        const t = el('tspan', { x: 0, dy: i ? '1.05em' : '0' }, txt);
+        t.textContent = ln;
+      });
+    }
+    poiEls.push({ g, shape, txt, p });
+  }
+  function drawRings(s) {
+    [[s[8], s[5], 1], [s[9], s[6], 2]].forEach(([ci, bi, n]) => {
+      const name = V.circle[ci], pos = name && G.circle[name];
+      if (!pos) return;
+      const g = el('g', { class: `nring n${n} poi` }, L.rings);
+      g.__tip = { label: `Night ${n}: ${V.boss[bi]}`, sub: `Final circle · ${name}` };
+      g.__xy = pos;
+      el('circle', { class: 'glow', cx: pos[0], cy: pos[1], r: 54 }, g);
+      el('circle', { class: 'line', cx: pos[0], cy: pos[1], r: 54 }, g);
+      const t = el('text', { class: 'lbl ringlbl', x: pos[0], y: pos[1] }, g);
+      const ls = lines(`${n}. ${V.boss[bi]}`);
+      ls.forEach((ln, i) => {
+        const sp = el('tspan', { x: pos[0], dy: i ? '1.05em' : `${(-(ls.length - 1) / 2 * 1.05 + 0.35).toFixed(2)}em` }, t);
+        sp.textContent = ln;
+      });
+    });
+  }
+  function drawSpawn(i, mode) {
+    const name = V.spawn[i], pos = name && G.spawn[name];
+    if (!pos) return;
+    const g = el('g', { class: 'spawn ' + mode, 'data-spawn': i, 'data-x': pos[0], 'data-y': pos[1] }, L.spawn);
+    if (mode === 'pick') {
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', `I landed at ${name}`);
+    }
+    el('circle', { class: 'hit', r: 26 }, g);
+    if (mode === 'chosen') el('circle', { class: 'halo', r: 16 }, g);
+    else el('circle', { class: 'pulse', r: 11 }, g);
+    el('circle', { class: 'dot', r: mode === 'chosen' ? 8 : 10 }, g);
+    const t = el('text', { class: 'name', y: mode === 'chosen' ? -23 : -19 }, g);
+    t.textContent = mode === 'chosen' ? 'Spawn' : name;
+  }
+  function drawQ(x, y) {
+    const g = el('g', { class: 'qmark', 'data-x': x, 'data-y': y }, L.q);
+    el('circle', { class: 'pulse', r: 24 }, g);
+    el('circle', { class: 'ringc', r: 24 }, g);
+    el('text', {}, g).textContent = '?';
+  }
+
+  let quietUntil = 0;   // no hover tooltips for a moment after the map is redrawn under the cursor
+  function renderMap(d) {
+    quietUntil = performance.now() + 700;
+    setHref(baseImg, `maps/${SE[S.se].file}.webp`);
+    for (const k in L) L[k].replaceChildren();
+    poiEls = [];
+    hideTip();
+    let m = '';
+    if (d.phase === 'nl') {
+      for (let i = 1; i < V.spawn.length; i++) drawSpawn(i, 'preview');
+      m = '<div>Choose your Nightlord to start</div>';
+    } else if (d.phase === 'spawn') {
+      for (const i of validSpawns(d.cands)) drawSpawn(i, 'pick');
+      m = '<div>Tap where you landed</div>';
+    } else if (d.phase === 'result') {
+      const s = d.seed;
+      drawRings(s);
+      d.pois = buildPois(s);
+      d.pois.forEach(p => drawPoi(p, { label: true }));
+      drawSpawn(s[3], 'chosen');
+      m = `<div class="seedtag"><small>${esc(V.nl[s[1]])} seed</small><b>${pad3(s[0])}</b></div>`;
+    } else {
+      const answered = new Set(S.answers.map(a => a.kind + a.j));
+      if (d.cands.length) knownPois(d.cands).forEach(p => drawPoi(p, { label: false, typeOnly: true, dim: !answered.has(p.slot), answered: answered.has(p.slot) }));
+      if (S.spawn > 0) drawSpawn(S.spawn, 'chosen');
+      if (d.phase === 'question') {
+        const [, x, y] = slotPos(d.q.kind, d.q.j);
+        drawQ(x, y);
+        m = '<div>What’s in the gold ring?</div>';
+        requestAnimationFrame(() => ensureVisible(x, y));
+      } else {
+        m = d.phase === 'stuck' ? '<div>Pick a seed below</div>' : '<div>No seed matches</div>';
+      }
+    }
+    msg.innerHTML = m;
+    relayout();
+  }
+
+  // ---------- pan / zoom ----------
+  const view = { cx: 768, cy: 768, k: 1, k0: 1, W: 0, H: 0 };
+  function applyView() {
+    if (!view.W) return;
+    const w = view.W / view.k, h = view.H / view.k;
+    view.cx = w >= 1536 ? 768 : clamp(view.cx, w / 2, 1536 - w / 2);
+    view.cy = h >= 1536 ? 768 : clamp(view.cy, h / 2, 1536 - h / 2);
+    svg.setAttribute('viewBox', `${(view.cx - w / 2).toFixed(2)} ${(view.cy - h / 2).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+    stage.classList.toggle('zoomed', view.k > view.k0 * 1.02);
+    relayout();
+  }
+  function relayout() {
+    const k = view.k, u = 1 / k;
+    const base = clamp(30 * u, 40, 62);
+    const lf = clamp(27 * k, 10.5, 13) * u;   // label size in map units: 10.5–13px on screen
+    for (const layer of [L.poi, L.rings]) {
+      layer.style.setProperty('--lf', lf.toFixed(2) + 'px');
+      layer.style.setProperty('--lsw', (3.6 * u).toFixed(2) + 'px');
+    }
+    const showing = labelsOn && k >= LABEL_K;
+    svg.classList.toggle('nolabels', !showing);
+    namesBtn.setAttribute('aria-pressed', String(showing));
+    namesBtn.title = showing ? 'Hide place names (L)' : 'Show place names (L)';
+    for (const e of poiEls) {
+      let half;
+      if (e.p.icon) {
+        const s = base * e.p.sc, [w, h] = ICON_WH[e.p.icon] || [1, 1];
+        e.shape.setAttribute('width', s.toFixed(1));
+        e.shape.setAttribute('height', s.toFixed(1));
+        e.shape.setAttribute('x', (-s / 2).toFixed(1));
+        e.shape.setAttribute('y', (-s / 2).toFixed(1));
+        half = w >= h ? s * h / w / 2 : s / 2;
+      } else {
+        half = Math.min(4.5 * u, base * .3);
+        e.shape.setAttribute('r', half.toFixed(1));
+      }
+      if (e.txt) {
+        if (e.p.anchor === 'start') e.txt.setAttribute('transform', `translate(${(half + 3 * u).toFixed(1)} ${(lf * .35).toFixed(1)})`);
+        else if (e.p.anchor === 'end') e.txt.setAttribute('transform', `translate(${(-half - 3 * u).toFixed(1)} ${(lf * .35).toFixed(1)})`);
+        else e.txt.setAttribute('transform', `translate(0 ${(half * .95 + lf * .85).toFixed(1)})`);
+      }
+    }
+    for (const g of [...L.spawn.children, ...L.q.children]) {
+      g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${u.toFixed(4)})`);
+      const hit = g.querySelector('.hit');
+      if (hit) hit.setAttribute('r', Math.min(28, 110 * k).toFixed(1));
+    }
+  }
+  function zoomAt(f, sx, sy) {
+    const k1 = clamp(view.k * f, view.k0, view.k0 * MAX_ZOOM);
+    const mx = view.cx + (sx - view.W / 2) / view.k, my = view.cy + (sy - view.H / 2) / view.k;
+    view.k = k1;
+    view.cx = mx - (sx - view.W / 2) / k1;
+    view.cy = my - (sy - view.H / 2) / k1;
+    hideTip();
+    applyView();
+  }
+  function zoomCenter(f) { zoomAt(f, view.W / 2, view.H / 2); }
+  function fitView() { view.k = view.k0; view.cx = view.cy = 768; hideTip(); applyView(); }
+  function toScreen(x, y) {
+    const w = view.W / view.k, h = view.H / view.k;
+    return [(x - (view.cx - w / 2)) * view.k, (y - (view.cy - h / 2)) * view.k];
+  }
+  function ensureVisible(x, y) {
+    const [sx, sy] = toScreen(x, y), m = 44;
+    if (sx < m || sy < m || sx > view.W - m || sy > view.H - m) { view.cx = x; view.cy = y; applyView(); }
+  }
+  function goTo(x, y) {
+    view.k = Math.max(view.k, Math.min(view.k0 * MAX_ZOOM, Math.max(view.k0 * 2.2, 0.62)));
+    view.cx = x; view.cy = y;
+    applyView();
+  }
+  new ResizeObserver(() => {
+    const r = svg.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const wasFit = !view.W || Math.abs(view.k - view.k0) < 1e-6;
+    view.W = r.width; view.H = r.height;
+    view.k0 = Math.min(view.W, view.H) / 1536;
+    if (wasFit) { view.k = view.k0; view.cx = view.cy = 768; }
+    else view.k = clamp(view.k, view.k0, view.k0 * MAX_ZOOM);
+    hideTip();
+    applyView();
+  }).observe(stage);
+
+  // pointer: drag to pan, pinch or wheel to zoom, tap to select
+  const pts = new Map();
+  let drag = null, pinch = null, suppress = false;
+  svg.addEventListener('pointerdown', e => {
+    suppress = false;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) {
+      drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, cx: view.cx, cy: view.cy, moved: false };
+    } else if (pts.size === 2) {
+      const [a, b] = [...pts.values()], r = svg.getBoundingClientRect();
+      const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+      pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, k: view.k, mapX: view.cx + (mx - view.W / 2) / view.k, mapY: view.cy + (my - view.H / 2) / view.k };
+      drag = null;
+      suppress = true;
+      hideTip();
+    }
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size >= 2) {
+      const [a, b] = [...pts.values()], r = svg.getBoundingClientRect();
+      const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+      const k1 = clamp(pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d0, view.k0, view.k0 * MAX_ZOOM);
+      view.k = k1;
+      view.cx = pinch.mapX - (mx - view.W / 2) / k1;
+      view.cy = pinch.mapY - (my - view.H / 2) / k1;
+      applyView();
+    } else if (drag && e.pointerId === drag.id) {
+      const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+      if (!drag.moved && Math.hypot(dx, dy) > 7 && view.k > view.k0 * 1.02) {
+        drag.moved = true;
+        try { svg.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        stage.classList.add('dragging');
+        hideTip();
+      }
+      if (drag.moved) {
+        view.cx = drag.cx - dx / view.k;
+        view.cy = drag.cy - dy / view.k;
+        applyView();
+      }
+    }
+  });
+  function endPointer(e) {
+    pts.delete(e.pointerId);
+    if (drag && drag.moved) suppress = true;
+    if (pts.size < 2) pinch = null;
+    if (!pts.size) { drag = null; stage.classList.remove('dragging'); }
+  }
+  svg.addEventListener('pointerup', endPointer);
+  svg.addEventListener('pointercancel', endPointer);
+  svg.addEventListener('click', e => {
+    if (suppress) { suppress = false; e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  svg.addEventListener('click', e => {
+    const sp = e.target.closest('.spawn.pick');
+    if (sp) { chooseSpawn(+sp.dataset.spawn); return; }
+    const poi = e.target.closest('.poi');
+    if (poi) { showTip(poi.__tip, poi.__xy); return; }
+    hideTip();
+  });
+  svg.addEventListener('keydown', e => {
+    const sp = e.target.closest && e.target.closest('.spawn.pick');
+    if (sp && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); chooseSpawn(+sp.dataset.spawn); }
+  });
+  svg.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse' || drag && drag.moved || performance.now() < quietUntil) return;
+    const poi = e.target.closest('.poi');
+    if (poi) showTip(poi.__tip, poi.__xy);
+  });
+  svg.addEventListener('pointerout', e => {
+    if (e.pointerType !== 'mouse') return;
+    const poi = e.target.closest('.poi');
+    if (poi && !poi.contains(e.relatedTarget)) hideTip();
+  });
+  svg.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    zoomAt(Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0016)), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  svg.addEventListener('dblclick', e => {
+    if (e.target.closest('.spawn.pick, .poi')) return;
+    const r = svg.getBoundingClientRect();
+    zoomAt(2, e.clientX - r.left, e.clientY - r.top);
+  });
+
+  function showTip(t, xy) {
+    if (!t || !xy) return;
+    tip.innerHTML = `<b>${esc(t.label || t.sub)}</b>${t.label && t.sub ? `<span>${esc(t.sub)}</span>` : ''}`;
+    tip.hidden = false;
+    const [sx, sy] = toScreen(xy[0], xy[1]);
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    tip.style.left = clamp(sx, tw / 2 + 8, view.W - tw / 2 - 8) + 'px';
+    const above = sy - th - 26;
+    tip.style.top = (above >= 54 ? above : Math.min(sy + 26, view.H - th - 8)) + 'px';
+  }
+  function hideTip() { tip.hidden = true; }
+
+  // ---------- pickers ----------
+  nlGrid.innerHTML = V.nl.map((n, i) => `<button class="nl" type="button" data-nl="${i}" aria-pressed="false"><b>${esc(n)}</b><span>${esc(NL_EPI[i])}</span></button>`).join('');
+  seRow.innerHTML = SE.map((x, i) => `<button class="se" type="button" data-se="${i}" aria-pressed="false" title="${esc(x.hint)}"><i></i><span>${esc(x.name)}</span></button>`).join('');
+  nlGrid.addEventListener('click', e => { const b = e.target.closest('[data-nl]'); if (b) chooseNl(+b.dataset.nl); });
+  seRow.addEventListener('click', e => { const b = e.target.closest('[data-se]'); if (b) chooseSe(+b.dataset.se); });
+  nlNow.addEventListener('click', () => { nlOpen = true; renderPickers(); });
+  function renderPickers() {
+    for (const b of nlGrid.children) b.setAttribute('aria-pressed', String(+b.dataset.nl === S.nl));
+    for (const b of seRow.children) b.setAttribute('aria-pressed', String(+b.dataset.se === S.se));
+    nlField.classList.toggle('set', S.nl !== null);
+    nlField.classList.toggle('open', nlOpen);
+    nlNow.innerHTML = S.nl === null ? '' : `<b>${esc(V.nl[S.nl])}</b><span>${esc(NL_EPI[S.nl])}</span><em>Change</em>`;
+  }
+
+  // ---------- card ----------
+  function seedChips(c) {
+    return `<div class="chips">${c.map(s => `<button class="chip seed" type="button" data-pick="${s[0]}">${pad3(s[0])}</button>`).join('')}</div>`;
+  }
+  function renderCard(d) {
+    let h = '';
+    const nlName = S.nl !== null ? V.nl[S.nl] : '';
+    if (d.phase === 'nl') {
+      h = `<h2>Choose your Nightlord</h2>
+        <p>The finder narrows Limveld down to one of 320 seeds:</p>
+        <ol class="steps">
+          <li><span><b>Nightlord</b> you’re facing. It’s remembered for next time.</span></li>
+          <li><span><b>Shifting Earth</b>, if your map has one.</span></li>
+          <li><span><b>Spawn point</b>: tap where you landed.</span></li>
+          <li><span><b>One or two icons</b> the finder asks you to check on your map.</span></li>
+        </ol>`;
+    } else if (d.phase === 'spawn') {
+      const sp = validSpawns(d.cands);
+      h = `<div class="count"><b>${d.cands.length}</b> possible seeds · ${esc(nlName)} · ${esc(SE[S.se].long)}</div>
+        <h2>Tap where you landed</h2>
+        <p>The gold markers are the spawn points this Nightlord uses on this map. You can also pick one by name.</p>
+        <div class="chips">${sp.map(i => `<button class="chip" type="button" data-spawn="${i}">${esc(V.spawn[i])}</button>`).join('')}</div>
+        <button class="linkbtn" type="button" data-act="nospawn">I don’t know where I landed</button>`;
+    } else if (d.phase === 'question') {
+      const q = d.q, where = slotPos(q.kind, q.j)[0];
+      const opts = q.options.map((o, i) => {
+        const art = TYPE_ICON[o] ? `<img src="icons/${TYPE_ICON[o]}.webp" alt="">` : '<i class="noicon" aria-hidden="true"></i>';
+        const name = o === 'Small Camp' ? 'Small camp<small>no icon</small>' : esc(o);
+        return `<button class="ans" type="button" data-ans="${esc(o)}"><kbd>${i + 1}</kbd>${art}<span>${name}</span></button>`;
+      }).join('');
+      const landed = S.spawn > 0 ? ` · landed ${esc(V.spawn[S.spawn])}` : '';
+      h = `<div class="count"><b>${d.cands.length}</b> seeds left${landed}</div>
+        <h2>What’s at <em>${esc(where)}</em>?</h2>
+        <p>Check the spot in the gold ring on your in-game map, then tap the icon you see there.</p>
+        <div class="answers n${q.options.length}">${opts}</div>
+        <button class="linkbtn" type="button" data-act="skip">Not sure, ask about another spot</button>
+        ${d.cands.length <= 12 ? `<div class="cands"><span class="eyebrow">Still possible</span>${seedChips(d.cands)}</div>` : ''}`;
+    } else if (d.phase === 'stuck') {
+      h = `<div class="count"><b>${d.cands.length}</b> seeds left</div>
+        <h2>Pick your seed</h2>
+        <p>There’s nothing left to ask that you haven’t skipped. Tap a seed to see its map, or undo to answer a question instead.</p>
+        ${seedChips(d.cands)}`;
+    } else if (d.phase === 'none') {
+      h = `<h2>No seed matches</h2>
+        <p>That combination doesn’t fit any known layout for ${esc(nlName)} on this map. Undo the last step and check the spot again, or start a new run.</p>
+        <div class="row"><button class="btn primary" type="button" data-act="undo">Undo last step</button><button class="btn" type="button" data-act="new">New run</button></div>`;
+    } else {
+      const s = d.seed, id = pad3(s[0]);
+      const ev = eventText(s), castle = V.castle[s[10]];
+      const facts = [
+        ['Night 1', esc(V.boss[s[5]]), `Circle closes at ${esc(V.circle[s[8]])}`],
+        ['Night 2', esc(V.boss[s[6]]), `Circle closes at ${esc(V.circle[s[9]])}`],
+        ['Event', esc(ev.long), ''],
+        ['Castle', castle ? esc(castle) : 'None on this map', castle ? `Basement: ${esc(V.field[s[45]])} · Roof: ${esc(V.field[s[46]])}` : ''],
+      ];
+      if (V.merchant[s[67]]) facts.push(['Merchant', 'Scale-Bearing Merchant', esc(V.merchant[s[67]])]);
+      if (V.blessing[s[65]]) facts.push(['Blessing', 'Rot Blessing', esc(V.blessing[s[65]])]);
+      if (V.frenzy[s[66]]) facts.push(['Tower', 'Frenzy Tower', esc(V.frenzy[s[66]])]);
+      const groups = new Map();
+      (d.pois || []).forEach((p, i) => { if (!groups.has(p.cat)) groups.set(p.cat, []); groups.get(p.cat).push([p, i]); });
+      const list = CAT_ORDER.filter(c => groups.has(c)).map(c => `<h3>${esc(c === 'Shifting Earth' ? V.se[s[2]] : c)}</h3><ul>${groups.get(c).map(([p, i]) =>
+        `<li><button type="button" data-go="${i}"><span>${esc(p.label)}</span><span>${esc(p.cat === 'Castle' ? p.sub.replace('Castle · ', '') : p.where)}</span></button></li>`).join('')}</ul>`).join('');
+      const url = `https://thefifthmatt.github.io/nightreign/${V.nl[s[1]].toLowerCase()}/${id}.html`;
+      h = `<div class="seed-head">
+          <div><div class="eyebrow">Your seed</div><div class="seed-num">${id}</div></div>
+          <div class="seed-meta"><b>${esc(V.nl[s[1]])}</b> · ${esc(NL_EPI[s[1]])}<br>${esc(SE[s[2]].long)}<br>Spawn: ${esc(V.spawn[s[3]])}</div>
+        </div>
+        ${d.picked && d.cands.length > 1 ? `<p class="note">You picked this from ${d.cands.length} possible seeds. Undo to go back.</p>` : ''}
+        <dl class="facts">${facts.map(([t, v, sub]) => `<div><dt>${t}</dt><dd>${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`).join('')}</dl>
+        <a href="${url}" target="_blank" rel="noopener">Seed ${id} on thefifthmatt’s site ↗</a>
+        <details class="all"><summary>Every place on this map</summary>${list}</details>`;
+    }
+    card.innerHTML = h;
+  }
+  card.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const ds = b.dataset;
+    if (ds.spawn) chooseSpawn(+ds.spawn);
+    else if (ds.ans) answer(ds.ans);
+    else if (ds.pick) pickSeed(+ds.pick);
+    else if (ds.go !== undefined) {
+      const p = cur.pois && cur.pois[+ds.go];
+      if (!p) return;
+      goTo(p.x, p.y);
+      showTip({ label: p.label, sub: p.sub }, [p.x, p.y]);
+      if (window.matchMedia('(max-width: 899px)').matches) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (ds.act === 'nospawn') commit(s => { s.spawn = -1; });
+    else if (ds.act === 'skip') skip();
+    else if (ds.act === 'undo') undo();
+    else if (ds.act === 'new') newRun();
+  });
+  card.addEventListener('pointerover', e => {
+    const b = e.target.closest('[data-spawn]');
+    for (const g of L.spawn.querySelectorAll('.spawn.hot')) g.classList.remove('hot');
+    if (b) { const g = L.spawn.querySelector(`.spawn[data-spawn="${b.dataset.spawn}"]`); if (g) g.classList.add('hot'); }
+  });
+
+  // ---------- render ----------
+  function syncHash(d) {
+    const want = d.phase === 'result' ? '#seed-' + pad3(d.seed[0]) : '';
+    if ((location.hash || '') === want) return;
+    try { history.replaceState(null, '', want || location.pathname + location.search); } catch (e) { /* ignore */ }
+  }
+  let lastQ = '', lastPhase = '';
+  const lowerEl = $('lower');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function render() {
+    const d = derive();
+    cur = d;
+    renderPickers();
+    renderMap(d);
+    renderCard(d);
+    undoBtn.disabled = !hist.length;
+    syncHash(d);
+    if (d.phase !== lastPhase) lowerEl.scrollTop = 0;
+    lastPhase = d.phase;
+    // Bring a new question's answer buttons into view on short screens.
+    const qk = d.phase === 'question' ? JSON.stringify(S.answers) + d.q.key : '';
+    if (qk && qk !== lastQ) {
+      requestAnimationFrame(() => {
+        const a = card.querySelector('.answers');
+        if (a) a.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+      });
+    }
+    lastQ = qk;
+  }
+  function readHash() {
+    const m = /^#seed-(\d{1,3})$/.exec(location.hash || '');
+    const s = m && BY_ID.get(parseInt(m[1], 10));
+    if (!s) return false;
+    S = { nl: s[1], se: s[2], spawn: s[3], answers: [], skipped: [], pick: s[0] };
+    return true;
+  }
+  window.addEventListener('hashchange', () => {
+    const before = JSON.stringify(S);
+    if (readHash() && JSON.stringify(S) !== before) { hist.push(before); render(); }
+  });
+
+  undoBtn.addEventListener('click', undo);
+  $('newBtn').addEventListener('click', newRun);
+  $('zIn').addEventListener('click', () => zoomCenter(1.5));
+  $('zOut').addEventListener('click', () => zoomCenter(1 / 1.5));
+  $('zFit').addEventListener('click', fitView);
+  // "Names" means names visible: when they're on but the map is too small to read them, zoom in instead.
+  function toggleLabels() {
+    if (labelsOn && view.k >= LABEL_K) labelsOn = false;
+    else {
+      labelsOn = true;
+      if (view.k < LABEL_K) { zoomCenter(LABEL_K * 1.1 / view.k); }
+    }
+    store.set('nrsf.labels', labelsOn ? 'on' : 'off');
+    relayout();
+  }
+  namesBtn.addEventListener('click', toggleLabels);
+
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (cur.phase === 'question' && /^[1-9]$/.test(k)) {
+      const o = cur.q.options[+k - 1];
+      if (o) { e.preventDefault(); answer(o); }
+      return;
+    }
+    if (cur.phase === 'question' && k === '0') { e.preventDefault(); skip(); return; }
+    if (k === 'Backspace' || k === 'z' || k === 'u') { e.preventDefault(); undo(); }
+    else if (k === 'n') newRun();
+    else if (k === 'l') toggleLabels();
+    else if (k === '+' || k === '=') zoomCenter(1.5);
+    else if (k === '-' || k === '_') zoomCenter(1 / 1.5);
+    else if (k === 'f') fitView();
+    else if (k === 'Escape') hideTip();
+  });
+
+  // Keep a phone screen awake while the finder is open (ignored where not allowed).
+  let wake = null;
+  async function keepAwake() {
+    try {
+      if (wake || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+      wake = await navigator.wakeLock.request('screen');
+      wake.addEventListener('release', () => { wake = null; });
+    } catch (e) { wake = null; }
+  }
+  document.addEventListener('pointerdown', keepAwake, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+
+  readHash();
+  render();
+  // Warm the cache so switching Shifting Earth and answering are instant.
+  setTimeout(() => {
+    for (const x of SE) { const im = new Image(); im.src = `maps/${x.file}.webp`; }
+    for (const n of Object.keys(ICON_WH)) { const im = new Image(); im.src = `icons/${n}.webp`; }
+  }, 1200);
+})();
+</script>
