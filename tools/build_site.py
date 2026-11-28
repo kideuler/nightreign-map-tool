@@ -31,6 +31,12 @@ page = f"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Find your Elden Ring Nightreign map seed in a few taps: pick the Nightlord, Shifting Earth and spawn, answer an icon question, and see the full map.">
 <link rel="icon" href="icons/castle.webp" type="image/webp">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0e16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Seed Finder">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 {head_tags}
 <style>:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0;font:14px system-ui,sans-serif}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 </head>
