@@ -24,6 +24,8 @@ jobs:
           node-version: 20
       - name: Check the seed engine
         run: node tools/test_engine.js
+      - name: Check the route planner
+        run: node tools/test_route.js
       - name: Build site
         run: python3 tools/build_site.py _site
       - uses: actions/configure-pages@v5

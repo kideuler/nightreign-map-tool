@@ -22,6 +22,9 @@
   --label: #f6f1e4;      /* map label fill */
   --label-gold: #f4d690; /* castle enemies label */
   --halo: rgba(8, 10, 16, .92);
+  --route1: #ffb547;     /* day 1 route: late-afternoon amber */
+  --route2: #6fe3cf;     /* day 2 route: teal */
+  --route-ink: #10131a;  /* numbers on route badges */
   --display: "Cinzel", "Trajan Pro", "Palatino Linotype", Georgia, serif;
   --body: "Barlow", "Segoe UI", system-ui, -apple-system, sans-serif;
   --cond: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
@@ -91,6 +94,16 @@ a { color: var(--gold); text-underline-offset: 3px; }
 .nl-now b { font: 700 17px/1 var(--cond); color: var(--gold); }
 .nl-now span { font: 500 14px/1 var(--cond); color: var(--fog); }
 .nl-now em { margin-left: auto; font: 600 14px/1 var(--cond); font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
+/* The Nightfarer row looks like the Nightlord row but stays neutral: it sets up the route, not the seed. */
+.lo-now {
+  width: 100%; appearance: none; cursor: pointer; text-align: left; display: flex; align-items: baseline; gap: 10px;
+  border: 1px solid var(--rim); background: var(--slate); border-radius: 8px; padding: 9px 12px;
+}
+.lo-now:hover { background: var(--slate-hi); }
+.lo-now b { flex: none; font: 700 17px/1 var(--cond); }
+.lo-now span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 14px/1.1 var(--cond); color: var(--fog); }
+.lo-now em { flex: none; margin-left: auto; font: 600 14px/1 var(--cond); font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
+.lo-now.unset b { color: var(--fog); font-weight: 600; }
 .se-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .se {
   appearance: none; cursor: pointer; border: 1px solid var(--rim); background: var(--slate); border-radius: 8px;
@@ -257,6 +270,114 @@ details.all li button {
 details.all li button:hover span:first-child { color: var(--gold); }
 details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 var(--cond); text-align: right; }
 
+/* route planner: the card section, the map's route layers and the loadout sheet */
+.route { display: grid; gap: 11px; padding-top: 14px; border-top: 1px solid var(--rim); }
+.route-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lo-line { font: 500 15px/1.35 var(--cond); color: var(--fog); }
+.lo-line b { color: var(--ash); font-weight: 600; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--rim); border-radius: 8px; overflow: hidden; background: var(--night); }
+.seg button {
+  appearance: none; border: 0; border-left: 1px solid var(--rim); background: none; cursor: pointer; min-height: 40px; padding: 6px 8px;
+  font: 600 15px/1.1 var(--cond); letter-spacing: .03em; color: var(--fog); display: grid; gap: 2px; justify-items: center; align-content: center;
+}
+.seg button:first-child { border-left: 0; }
+.seg button small { font: 500 12.5px/1 var(--cond); letter-spacing: 0; }
+.seg button:hover { background: var(--slate-hi); }
+.seg button[aria-pressed="true"] { background: var(--gold-wash); color: var(--gold); }
+.seg.days button[aria-selected="true"][data-day="1"] { background: rgba(255, 181, 71, .14); color: var(--route1); }
+.seg.days button[aria-selected="true"][data-day="2"] { background: rgba(111, 227, 207, .12); color: var(--route2); }
+.stops { list-style: none; margin: 0; padding: 0; display: grid; --dc: var(--route1); }
+.stops.d2 { --dc: var(--route2); }
+.stops li { border-bottom: 1px solid rgba(42, 51, 70, .6); }
+.stops li > button, .stops li > div {
+  width: 100%; appearance: none; background: none; border: 0; padding: 7px 0; text-align: left;
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px; align-items: start;
+}
+.stops li > button { cursor: pointer; }
+.stops li > button:hover b { color: var(--dc); }
+.stops .no {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px;
+  font: 700 13px/1 var(--cond); color: var(--route-ink); background: var(--dc);
+}
+.stops .cap .no { background: none; box-shadow: inset 0 0 0 2px var(--dc); }
+.stops .cap.night .no { box-shadow: inset 0 0 0 2px var(--rune); }
+.stops .what { min-width: 0; }
+.stops .what b { display: block; font-weight: 600; font-size: 15px; line-height: 1.25; }
+.stops .what small { display: block; font: 500 13.5px/1.3 var(--cond); color: var(--fog); margin-top: 1px; }
+.stops .what em { font-style: normal; color: var(--dc); }
+.stops time { font: 600 14px/1.3 var(--cond); color: var(--fog); font-variant-numeric: tabular-nums; }
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 14px; color: var(--fog); }
+.notes li { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 6px; }
+.notes li::before { content: "◆"; color: var(--gold); font-size: 9px; line-height: 21px; }
+.notes b { color: var(--ash); font-weight: 600; }
+.stale { border: 1px solid rgba(220, 183, 109, .4); background: var(--gold-wash); border-radius: 8px; padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+
+#map .rhalo { fill: none; stroke: rgba(8, 10, 16, .8); stroke-width: 7.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#map .rline { fill: none; stroke: var(--route1); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+#map .d2 .rline, #map .rline.d2 { stroke: var(--route2); }
+#map .rline.last { stroke-dasharray: 1 8; stroke-width: 4; }
+#map .rstop circle { fill: var(--route1); stroke: var(--route-ink); stroke-width: 2; }
+#map .rstop.d2 circle { fill: var(--route2); }
+#map .rstop text { font: 700 13px var(--cond); fill: var(--route-ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+#map.routing .poi.offroute { opacity: .5; }
+.map-msg { flex-direction: column; align-items: flex-start; gap: 6px; }
+.routebar { pointer-events: auto; display: flex; border: 1px solid var(--rim); border-radius: 8px; overflow: hidden; background: rgba(11, 14, 22, .9); }
+.routebar button {
+  appearance: none; border: 0; border-left: 1px solid var(--rim); background: none; cursor: pointer;
+  min-height: 36px; min-width: 40px; padding: 0 11px; font: 600 14.5px/1 var(--cond); letter-spacing: .03em; color: var(--fog);
+}
+.routebar button:first-child { border-left: 0; }
+.routebar button:hover { background: var(--slate-hi); }
+.routebar button[aria-pressed="true"][data-rday="1"] { color: var(--route1); background: rgba(255, 181, 71, .14); }
+.routebar button[aria-pressed="true"][data-rday="2"] { color: var(--route2); background: rgba(111, 227, 207, .12); }
+
+html.sheetopen, html.sheetopen body { overflow: hidden; }
+.sheet {
+  padding: 0; border: 1px solid var(--rim); border-radius: 14px; background: var(--slate); color: var(--ash);
+  width: min(620px, calc(100% - 32px)); max-width: none; max-height: min(88vh, 900px); box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+}
+.sheet[open] { display: flex; flex-direction: column; }
+.sheet::backdrop { background: rgba(4, 6, 10, .72); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 12px; border-bottom: 1px solid var(--rim); }
+.sheet-head h2 { margin: 4px 0 0; font: 700 21px/1.1 var(--display); letter-spacing: .02em; }
+.sheet-body { overflow: auto; overscroll-behavior: contain; min-height: 0; flex: 1 1 auto; padding: 14px 16px 20px; display: grid; gap: 18px; align-content: start; }
+.sheet-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rim);
+  padding: 10px 16px max(10px, env(safe-area-inset-bottom, 0px));
+}
+.sheet-foot .btn { min-width: 120px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sub-hint { margin: 7px 0 0; font: 500 13.5px/1.3 var(--cond); color: var(--fog); }
+.search {
+  width: 100%; appearance: none; border: 1px solid var(--rim); background: var(--night); color: var(--ash); border-radius: 8px;
+  min-height: 44px; padding: 0 12px; font: 500 16px/1 var(--body); margin-top: 10px;
+}
+.search::placeholder { color: var(--fog); }
+.search:disabled { opacity: .5; }
+.results h3 { margin: 14px 0 2px; font: 600 12px/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.rel {
+  appearance: none; background: none; border: 0; border-bottom: 1px solid rgba(42, 51, 70, .6); width: 100%; text-align: left; cursor: pointer;
+  padding: 8px 0; display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start;
+}
+.rel::before {
+  content: ""; width: 18px; height: 18px; border: 1.5px solid #4a5570; border-radius: 4px; margin-top: 1px;
+  display: grid; place-items: center; font: 700 13px/1 var(--cond); color: var(--gold-ink);
+}
+.rel[aria-pressed="true"]::before { content: "✓"; background: var(--gold); border-color: var(--gold); }
+.rel b { display: block; font-weight: 500; font-size: 14.5px; line-height: 1.3; }
+.rel small { display: block; font: 500 13px/1.3 var(--cond); color: var(--fog); margin-top: 1px; }
+.rel:hover b { color: var(--gold); }
+.rt { color: var(--gold); }
+.relchip { display: inline-flex; gap: 8px; align-items: baseline; text-align: left; max-width: 100%; font-size: 14px; }
+.relchip.rt { border-color: rgba(220, 183, 109, .6); color: var(--ash); }
+.relchip span { color: var(--fog); font-size: 16px; line-height: .8; }
+.more { margin: 10px 0 0; font: 500 13.5px/1.3 var(--cond); color: var(--fog); }
+@media (max-width: 899px) {
+  .sheet { width: 100%; margin: auto 0 0; border-radius: 14px 14px 0 0; border-width: 1px 0 0; max-height: 92vh; max-height: 92dvh; }
+  .sheet-head, .sheet-body, .sheet-foot { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+}
+@media (max-width: 420px) { .two { grid-template-columns: minmax(0, 1fr); } }
+
 /* footer */
 .foot { display: grid; gap: 5px; font-size: 12.5px; line-height: 1.45; color: var(--fog); }
 .foot p { margin: 0; }
@@ -325,13 +446,19 @@ details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 
       <div class="field-head"><span class="eyebrow" id="seLabel">Shifting Earth</span><span class="hint">Pick the map that matches yours</span></div>
       <div class="se-row" id="seRow" role="group" aria-labelledby="seLabel"></div>
     </div>
+    <div class="field" id="loField" hidden>
+      <div class="field-head"><span class="eyebrow" id="loLabel">Nightfarer and relics</span><span class="hint">For the route planner</span></div>
+      <button class="lo-now" id="loNow" type="button"></button>
+    </div>
   </section>
 
   <section class="stage" id="stage" aria-label="Map of Limveld">
     <svg id="map" viewBox="0 0 1536 1536" xmlns="http://www.w3.org/2000/svg">
       <image id="baseMap" x="0" y="0" width="1536" height="1536" href="maps/default.webp"></image>
       <g id="lRings"></g>
+      <g id="lRoute"></g>
       <g id="lPoi"></g>
+      <g id="lStops"></g>
       <g id="lSpawn"></g>
       <g id="lQ"></g>
     </svg>
@@ -361,7 +488,42 @@ details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 
   </div>
 </div>
 
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <div class="sheet-head">
+    <div><span class="eyebrow">Route planner</span><h2 id="sheetTitle">Your loadout</h2></div>
+    <button class="tool sym" type="button" id="sheetClose" aria-label="Close">&times;</button>
+  </div>
+  <div class="sheet-body">
+    <div class="field">
+      <div class="field-head"><span class="eyebrow" id="nfLabel">Nightfarer</span></div>
+      <div class="nl-grid" id="nfGrid" role="group" aria-labelledby="nfLabel"></div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <div class="field-head"><span class="eyebrow" id="partyLabel">Team</span></div>
+        <div class="seg" id="partySeg" role="group" aria-labelledby="partyLabel"></div>
+      </div>
+      <div class="field">
+        <div class="field-head"><span class="eyebrow" id="riskLabel">Fights</span></div>
+        <div class="seg" id="riskSeg" role="group" aria-labelledby="riskLabel"></div>
+        <p class="sub-hint" id="riskHint"></p>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-head"><span class="eyebrow" id="relicLabel">Relic effects</span><span class="hint" id="relicCount"></span></div>
+      <div class="chips" id="relicChips"></div>
+      <input class="search" type="search" id="relicSearch" aria-labelledby="relicLabel" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+      <div class="results" id="relicResults"></div>
+    </div>
+  </div>
+  <div class="sheet-foot">
+    <span class="hint">Saved on this device</span>
+    <button class="btn primary" type="button" id="sheetDone">Done</button>
+  </div>
+</dialog>
+
 <script src="data.js"></script>
+<script src="relics.js"></script>
 <script>
 /* Seed engine: pure functions over window.NR (no DOM). */
 window.NRF = (() => {
@@ -420,6 +582,320 @@ window.NRF = (() => {
 })();
 </script>
 <script>
+/* Route planner: pure functions over window.NR (no DOM). Boss runes and effort ratings come from eip.gg's
+   location, field and evergaol boss tables; level costs and the Night's Tide timing from the Nightreign wiki.
+   Clear times, travel speed, circle sizes and loot values are estimates, kept together here for tuning. */
+window.NRR = (() => {
+  'use strict';
+  const NR = window.NR, F = window.NRF;
+  if (!NR || !F) return null;
+  const V = NR.vocab, G = NR.geo;
+
+  const NIGHTFARERS = [
+    ['Wylder', 'Greatsword, grapple'], ['Guardian', 'Halberd and shield'], ['Ironeye', 'Bow, marks weak points'], ['Duchess', 'Dagger, repeats hits'],
+    ['Raider', 'Greataxe, totem'], ['Revenant', 'Summons, incantations'], ['Recluse', 'Staff, sorceries'], ['Executor', 'Katana, parries'],
+  ];
+  // Relic effects that change the plan (exact in-game names).
+  const RELIC = {
+    key: 'Stonesword Key in possession at start of expedition',
+    rise: "Max FP increased for each Sorcerer's Rise unlocked",
+    gaol: 'Attack power increased for each evergaol prisoner defeated',
+    fort: 'Runes and Item Discovery increased for each great enemy defeated at a Fort',
+    church: 'Max HP increased for each great enemy defeated at a Great Church',
+    camp: 'Max Stamina increased for each great enemy defeated at a Great Encampment',
+    ruin: 'Arcane increased for each great enemy defeated at a Ruin',
+    runesUp: 'Increased rune acquisition for self and allies',
+    runesDown: 'Reduced Rune Acquisition',
+    disc: 'Rune discount for shop purchases while on expedition',
+    disc2: 'Huge rune discount for shop purchases while on expedition',
+  };
+  const RELIC_NOTE = {
+    [RELIC.key]: 'starts you with a Stonesword Key for an evergaol', [RELIC.rise]: "+18% max FP per Sorcerer's Rise",
+    [RELIC.gaol]: '+5% damage per evergaol boss', [RELIC.fort]: '+5.5% runes per Fort boss', [RELIC.church]: '+5% max HP per Great Church boss',
+    [RELIC.camp]: '+7.5% stamina per Encampment boss', [RELIC.ruin]: '+4 Arcane per Ruins boss', [RELIC.runesUp]: '+3.5% runes',
+    [RELIC.runesDown]: '−10% runes', [RELIC.disc]: '−10% shop prices', [RELIC.disc2]: '−20% shop prices',
+  };
+  const ROUTE_EFFECTS = new Set(Object.values(RELIC));
+
+  // Effort tier → [minimum level, fight seconds for a trio].
+  const EFFORT = { T: [1, 20], E: [2, 35], M: [4, 60], H: [7, 95] };
+  const BUMP = { T: 'E', E: 'M', M: 'H' };
+  // Location bosses: [runes, effort, loot affinity].
+  const LOC = {
+    Fort: { 'Abductor Virgin': [4800, 'M'], Crystalians: [5600, 'E', 'magic'], 'Guardian Golem': [3600, 'T'], 'Lordsworn Captain': [3600, 'E'] },
+    'Great Church': { 'Fire Monk': [3200, 'T', 'fire'], 'Guardian Golem': [3600, 'T'], 'Mausoleum Knight': [3600, 'E'], 'Oracle Envoys': [5760, 'E', 'holy'] },
+    Camp: {
+      'Banished Knights': [8800, 'E'], 'Elder Lion': [8000, 'M'], 'Flame Chariots': [14400, 'M', 'fire'], 'Frenzied Flame Troll': [8800, 'E', 'madness'],
+      'Leonine Misbegotten': [9000, 'M'], 'Redmane Knights': [7200, 'E', 'fire'], 'Royal Army Knights': [10800, 'E', 'lightning'],
+    },
+    Ruins: {
+      'Albinauric Archers': [16800, 'M', 'frost'], Albinaurics: [9600, 'T', 'holy'], 'Ancient Heroes of Zamor': [14400, 'M', 'frost'],
+      Battlemages: [8400, 'E', 'magic'], 'Beastmen of Farum Azula': [9600, 'M', 'lightning'], 'Depraved Perfumer': [4000, 'E', 'poison'],
+      'Erdtree Burial Watchdogs': [10400, 'M'], Perfumer: [4000, 'E', 'poison'], Runebear: [10800, 'H', 'sleep'],
+      'Sanguine Noble': [6400, 'E', 'blood loss'], Wormface: [10800, 'M', 'death blight'],
+    },
+  };
+  // Field bosses: [runes, effort]. Shifting Earth bosses and a few eip.gg doesn't list are estimates.
+  const FIELD = {
+    'Ancestor Spirit': [30000, 'M'], 'Ancient Hero of Zamor': [15000, 'E'], 'Bell Bearing Hunter': [30000, 'M'], 'Black Blade Kindred': [45000, 'H'],
+    'Black Knife Assassin': [15000, 'M'], 'Death Rite Bird': [45000, 'H'], 'Demi-Human Queen': [15000, 'E'], 'Draconic Tree Sentinel': [45000, 'H'],
+    'Elder Lion': [15000, 'M'], 'Erdtree Avatar': [30000, 'M'], 'Flying Dragon': [15000, 'M'], 'Golden Hippopotamus': [15000, 'M'],
+    'Grafted Scion': [27500, 'H'], 'Leonine Misbegotten': [15000, 'M'], 'Magma Wyrm': [30000, 'H'], 'Miranda Blossom': [15800, 'T'],
+    "Night's Cavalry": [14600, 'M'], 'Putrid Ancestral Followers': [15000, 'E'], 'Red Wolf': [15000, 'E'], 'Royal Carian Knight': [45000, 'H'],
+    'Royal Revenant': [15000, 'H'], 'Tree Sentinel': [30000, 'H'], 'Ulcerated Tree Spirit': [30000, 'H'],
+    'Demi-Human Swordmaster': [15000, 'E'], 'Mountaintop Ice Dragon': [45000, 'H'], 'Giant Crows': [15000, 'M'], 'Snowfield Trolls': [20000, 'M'],
+    'Fire Prelates': [20000, 'M'], 'Valiant Gargoyle': [45000, 'H'], 'Fallingstar Beast': [45000, 'H'], 'Headless Troll': [15000, 'M'],
+    'Dragonkin Soldier': [30000, 'H'], Astel: [45000, 'H'],
+  };
+  const BASEMENT = {
+    'Ancient Hero of Zamor': [25000, 'M'], 'Bell Bearing Hunter': [60000, 'H'], 'Black Knife Assassin': [25000, 'M'], 'Grafted Scion': [22500, 'H'],
+    'Leonine Misbegotten': [25000, 'M'], 'Red Wolf': [25000, 'M'], 'Royal Revenant': [25000, 'M'],
+  };
+  const CASTLE = { 'Crucible Knights': [40000, 'H', 8], 'Banished Knights': [20000, 'M', 6], Trolls: [18000, 'M', 6] };   // estimates
+  // Evergaol bosses: [runes, Rune of the Strong reward, effort].
+  const GAOL = {
+    'Ancient Dragon': [45000, 20000, 'H'], 'Banished Knights': [15000, 10000, 'E'], 'Beastly Brigade': [10080, 10000, 'E'],
+    'Beastmen of Farum Azula': [10080, 10000, 'M'], 'Bloodhound Knight': [15000, 10000, 'E'], 'Crucible Knight with Spear': [20000, 20000, 'M'],
+    'Crucible Knight with Sword': [20000, 20000, 'M'], Crystalians: [15000, 10000, 'E'], 'Death Rite Bird': [45000, 20000, 'H'],
+    'Dragonkin Soldier': [20000, 20000, 'M'], 'Godskin Apostle': [20000, 10000, 'E'], 'Godskin Duo': [40000, 20000, 'M'],
+    'Godskin Noble': [20000, 10000, 'E'], 'Grave Warden Duelist': [10000, 10000, 'E'], 'Nox Warriors': [14960, 10000, 'M'],
+    Omen: [10000, 10000, 'E'], 'Stoneskin Lords': [14960, 10000, 'M'],
+  };
+  const LONG_FIGHTS = new Set(['Ancestor Spirit', 'Bell Bearing Hunter']);   // slow fights guides say to leave off day 1
+  // What each Nightlord takes extra damage from, in the order of vocab.nl.
+  const WEAK = [['holy'], ['poison'], ['fire'], ['lightning'], ['madness', 'holy'], ['lightning'], ['fire'], ['holy']];
+  const LOOT = { blue: 6000, blueUp: 8000, purple: 14000 };   // two Blue+ armaments / plus an upgrade / Purple+ rewards, in rune terms
+
+  function bossStats(v, table, red) {
+    let [runes, effort] = (table && table[v]) || FIELD[v] || [red ? 40000 : 15000, red ? 'H' : 'M'];
+    let lvl = EFFORT[effort][0];
+    if (red) {   // red marker: the stronger version
+      runes = Math.max(runes, 30000);
+      if (effort === 'H') lvl += 1; else { effort = BUMP[effort]; lvl = EFFORT[effort][0]; }
+    }
+    return { runes, effort, lvl, fight: EFFORT[effort][1] };
+  }
+
+  // Every place on a seed's map the planner can route through. `slot` matches the map's place markers.
+  function nodes(s) {
+    const out = [], se = V.se[s[2]], weak = WEAK[s[1]] || [];
+    const add = n => { n.id = out.length; out.push(n); };
+    const castle = V.castle[s[10]];
+    if (castle) {
+      const [runes, effort, lvl] = CASTLE[castle] || [20000, 'M', 6];
+      add({ slot: 'castle', kind: 'castle', x: G.castle[0], y: G.castle[1], title: `Castle: ${castle}`, where: 'Castle', runes, effort, lvl, dur: 70 + EFFORT[effort][1], loot: 8000 });
+    }
+    const KIND = { Fort: 'fort', 'Great Church': 'gchurch', Camp: 'camp', Ruins: 'ruins' };
+    const OVER = { fort: 55, gchurch: 45, camp: 40, ruins: 50 }, EXTRA = { fort: 4000, gchurch: 3000, camp: 4000, ruins: 3000 };
+    const base = (t, name, slot, x, y, where, seName) => {
+      const [r, effort, aff] = LOC[t][name] || [6000, 'M'];
+      const kind = KIND[t];
+      const lvl = Math.max(EFFORT[effort][0] + (kind === 'camp' || kind === 'ruins' ? 1 : 0), seName ? 6 : 1);
+      add({
+        slot, kind, x, y, where, title: `${t === 'Camp' ? 'Encampment' : t}: ${name}`, runes: r + EXTRA[kind], effort, lvl,
+        dur: OVER[kind] + EFFORT[effort][1], aff: aff || '', weak: !!aff && weak.includes(aff), se: !!seName,
+        loot: kind === 'camp' || kind === 'ruins' ? LOOT.blueUp : LOOT.blue, key: kind === 'fort' ? 0.7 : kind === 'gchurch' ? 0.4 : 0,
+      });
+    };
+    G.major.forEach(([where, x, y], i) => {
+      const j = 11 + i, v = V.major[s[j]];
+      if (!v) return;
+      const [t, name] = F.split2(v);
+      if (LOC[t]) base(t, name, 'major' + j, x, y, where);   // map events aren't planned
+    });
+    G.minor.forEach(([where, x, y], i) => {
+      const j = 27 + i, v = V.minor[s[j]];
+      if (!v) return;
+      const [t, name] = F.split2(v);
+      const b = { slot: 'minor' + j, x, y, where, effort: 'T', lvl: 1 };
+      if (t === 'Church') add({ ...b, kind: 'church', title: name === 'Rats' ? 'Church (rats)' : 'Church', runes: name === 'Rats' ? 2500 : 1200, dur: name === 'Rats' ? 35 : 20, loot: 0, flask: true });
+      else if (t === 'Small Camp') add({ ...b, kind: 'smallcamp', title: `Small camp: ${name}`, runes: 2500, dur: 30, loot: 1500, key: /Caravans/.test(name) ? 0.5 : 0 });
+      else if (t === 'Township') add({ ...b, kind: 'township', title: 'Township', runes: 2000, dur: 45, loot: 3000, shop: true, lvl: 2 });
+      else if (t.endsWith("Sorcerer's Rise")) {
+        const hard = t.startsWith('Difficult');
+        add({ ...b, kind: 'rise', hard, title: hard ? "Difficult Sorcerer's Rise" : "Sorcerer's Rise", runes: 1000, dur: hard ? 80 : 50, loot: hard ? 14000 : 8000 });
+      }
+    });
+    G.evergaol.forEach(([where, x, y], i) => {
+      const v = V.evergaol[s[38 + i]];
+      if (!v) return;
+      const [r, ros, effort] = GAOL[v] || [15000, 10000, 'M'];
+      add({ slot: 'eg' + i, kind: 'evergaol', boss: v, x, y, where, title: `Evergaol: ${v}`, runes: r + ros, effort, lvl: EFFORT[effort][0] + 1, dur: 15 + EFFORT[effort][1], loot: 2000, needKey: true });
+    });
+    const boss = (j, where, x, y, kind, title, seName) => {
+      const v = V.field[s[j]];
+      if (!v) return;
+      const red = (s[68] >> (j - 45)) & 1;
+      const b = bossStats(v, kind === 'basement' ? BASEMENT : null, red);
+      const lvl = kind === 'basement' ? Math.max(b.lvl + 2, 6) : kind === 'rooftop' ? Math.max(b.lvl + 1, 5) : seName ? Math.max(b.lvl, 6) : b.lvl;
+      const over = kind === 'basement' ? 35 : kind === 'rooftop' ? 30 : 10;
+      const loot = kind === 'basement' ? LOOT.purple + 10000 : b.runes >= 30000 ? LOOT.purple : LOOT.blueUp;
+      add({ slot: 'f' + j, kind, boss: v, red: !!red, x, y, where, title: `${title}: ${v}`, runes: b.runes, effort: b.effort, lvl, dur: over + b.fight, loot, se: !!seName });
+    };
+    G.field.forEach(([where, x, y], i) => {
+      const j = 45 + i;
+      if (j === 45) boss(j, 'Castle', x, y, 'basement', 'Castle basement');
+      else if (j === 46) boss(j, 'Castle', x, y, 'rooftop', 'Castle roof');
+      else boss(j, where, x, y, 'field', 'Field boss');
+    });
+    G.rw.forEach(([where, x, y], i) => boss(57 + i, `Rotted Woods ${where.toLowerCase()}`, x, y, 'field', 'Rotted Woods', se));
+    (G.fixed[se] || []).forEach(([name, kind, x, y, red], i) => {
+      const slot = 'fx' + i;
+      if (kind === 'Ruins' || kind === 'Fort') { base(kind, name, slot, x, y, se, se); return; }
+      if (kind === 'Church') { add({ slot, kind: 'church', x, y, where: se, title: 'Church', runes: 1200, effort: 'T', lvl: 1, dur: 20, loot: 0, flask: true }); return; }
+      const b = bossStats(name, null, red);
+      add({ slot, kind: 'field', boss: name, red: !!red, x, y, where: se, title: `${se}: ${name}`, runes: b.runes, effort: b.effort, lvl: Math.max(b.lvl, 6), dur: 10 + b.fight, loot: b.runes >= 30000 ? LOOT.purple : LOOT.blueUp, se: true });
+    });
+    return out;
+  }
+
+  // The planner's input for a seed and loadout ({ nf, party: 1–3, risk: -1 bold / 0 / 1 safe, relics: [names] }).
+  function prepare(s, lo) {
+    const relics = lo.relics || [], has = n => relics.includes(n);
+    const nf = lo.nf || '';
+    const caster = { Recluse: 1.35, Duchess: 1.15, Revenant: 1.2 }[nf] || 1;   // how much a Rise's loot and FP matter
+    const lvlOff = lo.risk || 0;
+    const pace = lo.party === 1 ? 1.15 : lo.party === 2 ? 1.07 : 1;   // fewer players: slower clears
+    const meta = nodes(s).map(n => {
+      const m = { ...n };
+      let bonus = 0;
+      if (m.kind === 'rise') { m.loot = Math.round(m.loot * caster); if (has(RELIC.rise)) bonus += Math.round(3000 * caster); }
+      if (m.kind === 'fort' && (nf === 'Recluse' || nf === 'Duchess')) bonus += 3000;       // the office's rack of staves
+      if (m.kind === 'gchurch' && (nf === 'Revenant' || nf === 'Recluse')) bonus += 3000;   // sacred seals in the dungeon below
+      if (m.kind === 'camp' && nf === 'Ironeye') bonus += 3000;                             // encampments favour bows
+      if (m.weak) bonus += 9000;
+      if (m.kind === 'evergaol' && has(RELIC.gaol)) bonus += 8000;
+      if (m.kind === 'fort' && has(RELIC.fort)) { bonus += 3000; m.runeUp = 0.055; }
+      if (m.kind === 'gchurch' && has(RELIC.church)) bonus += 4000;
+      if (m.kind === 'camp' && has(RELIC.camp)) bonus += 2500;
+      if (m.kind === 'ruins' && has(RELIC.ruin)) bonus += 2000;
+      m.loot += bonus;
+      if (m.effort === 'M' || m.effort === 'H') m.lvl = Math.max(1, m.lvl + lvlOff);   // Bold / Safe move the real fights only
+      // Guides leave the castle, Shifting Earth bosses and the slowest field bosses for day 2.
+      const late = LONG_FIGHTS.has(m.boss) || ['castle', 'basement', 'rooftop'].includes(m.kind) || (m.se && m.kind !== 'church');
+      m.lvl1 = late ? Math.max(m.lvl, 9) : m.lvl;
+      m.dur = Math.round(m.dur * pace);
+      return m;
+    });
+    const input = {
+      nodes: meta.map(n => ({ x: n.x, y: n.y, dur: n.dur, lvl: n.lvl, lvl1: n.lvl1, runes: n.runes, loot: n.loot, flask: !!n.flask, key: n.key || 0, needKey: !!n.needKey, shop: !!n.shop, runeUp: n.runeUp || 0 })),
+      start: G.spawn[V.spawn[s[3]]] || [768, 768],
+      circles: [G.circle[V.circle[s[8]]] || [768, 768], G.circle[V.circle[s[9]]] || [768, 768]],
+      keys: has(RELIC.key) ? [1] : [],
+      runeMul: (has(RELIC.runesUp) ? 1.035 : 1) * (has(RELIC.runesDown) ? 0.9 : 1),
+      keyCost: Math.round(6000 * (has(RELIC.disc2) ? 0.8 : has(RELIC.disc) ? 0.9 : 1)),
+      nightRunes: 50000,
+      target: [7, 12],   // levels to reach before each night boss; each level short costs `short` in value
+      short: 20000,
+    };
+    return { meta, input };
+  }
+
+  // Beam search over stop orders, one day at a time: day 1 from the spawn to the Night 1 circle, day 2 from there
+  // to the Night 2 circle. A stop must fit before the Night's Tide covers it, and you must be strong enough for it.
+  // Self-contained (uses nothing outside itself) so the page can also run it in a Web Worker.
+  function solve(inp) {
+    const SPEED = 8, STOP = 4;                      // map px per second on foot including detours; seconds lost per stop
+    const TA = 270, TB = 450, TC = 660, TD = 840;   // the Tide appears at 4:30, closes to the first circle by 7:30, shrinks again 11:00–14:00
+    const R1 = 430, R2 = 90;                        // first and final circle radius in map px
+    const RATE = 100, WIDTH = 260, KEEP = 6;
+    const CUM = [0, 3698, 11620, 23967, 40945, 62763, 89632, 121769, 159393, 202728, 251999, 307438, 369278, 437757, 513115];
+    const level = r => { let l = 1; while (l < 15 && r >= CUM[l]) l++; return l; };
+    const levelF = r => { const l = level(r); return l >= 15 ? 15 : l + (r - CUM[l - 1]) / (CUM[l] - CUM[l - 1]); };
+    const N = inp.nodes, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    function deadlines(c) {
+      const R0 = Math.max(dist(c, [0, 0]), dist(c, [1536, 0]), dist(c, [0, 1536]), dist(c, [1536, 1536]));
+      return N.map(n => {
+        const d = dist([n.x, n.y], c);
+        if (d <= R2) return TD;
+        if (d <= R1) return TC + (TD - TC) * (R1 - d) / (R1 - R2);
+        return TA + (TB - TA) * (R0 - d) / (R0 - R1);
+      });
+    }
+    // Visited sets are hashed (two 32-bit Zobrist keys) so candidates stay cheap until they make the beam.
+    let rs = 0x2545f491;
+    const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return rs >>> 0; };
+    const Z1 = N.map(rnd), Z2 = N.map(rnd);
+    function grow(c) {   // turn a candidate into a full state
+      if (c.seen) return c;
+      const par = c.par, seen = par.seen.slice();
+      seen[c.j] = 1;
+      c.seen = seen;
+      c.path = par.path.concat([{ j: c.j, arrive: Math.round(c.arrive), finish: Math.round(c.t), lvl: c.lv, after: level(c.net), p: c.p, buy: c.buy }]);
+      c.par = null;
+      return c;
+    }
+    function runDay(dayNo, st0) {
+      const c = inp.circles[dayNo - 1], dl = deadlines(c);
+      const home = N.map(n => dist([n.x, n.y], c) / SPEED);
+      const flaskV = dayNo === 1 ? 14000 : 7000;
+      const gaols = N.map((n, j) => j).filter(j => N[j].needKey);
+      // Being under-levelled for the night boss is what ends runs, so a day's value drops for each level short
+      // of the target, and the search ranks partial routes against a target that rises through the day.
+      const goal = inp.target[dayNo - 1], lv0 = levelF(st0.net);
+      const shortBy = (net, t) => Math.max(0, (t >= TD ? goal : lv0 + (goal - lv0) * t / TD) - levelF(net));
+      st0.fin = st0.value - inp.short * shortBy(st0.net, TD);
+      let beam = [st0];
+      let top = [st0];   // the best few distinct ways to spend the day
+      const offer = cand => {
+        cand.fin = cand.value - inp.short * shortBy(cand.net, TD);
+        if (top.length >= KEEP && cand.fin <= top[top.length - 1].fin) return;
+        if (top.some(o => o.h1 === cand.h1 && o.h2 === cand.h2 && o.fin >= cand.fin)) return;
+        top = top.filter(o => !(o.h1 === cand.h1 && o.h2 === cand.h2)).concat([grow(cand)]).sort((a, b) => b.fin - a.fin).slice(0, KEEP);
+      };
+      for (let depth = 0; depth < 20 && beam.length; depth++) {
+        const next = new Map();
+        for (const st of beam) {
+          const lv = level(st.net);
+          for (let j = 0; j < N.length; j++) {
+            if (st.seen[j]) continue;
+            const n = N[j];
+            if (lv < (dayNo === 1 ? n.lvl1 : n.lvl)) continue;
+            if (n.needKey && !st.keys.length) continue;
+            const arrive = st.t + Math.hypot(n.x - st.x, n.y - st.y) / SPEED + STOP;
+            if (arrive > dl[j] - 5) continue;
+            const finish = arrive + n.dur;
+            if (finish > dl[j] + 15 || finish + home[j] > TD) continue;
+            let keys = st.keys, p = 1, buy = 0;
+            if (n.needKey) { p = keys[0]; keys = keys.slice(1); }
+            const gain = n.runes * st.mul * p;
+            let value = gain + n.loot * p + (n.flask ? flaskV : 0), net = st.net + gain;
+            if (n.key) keys = keys.concat([n.key]).sort((a, b) => b - a).slice(0, 2);
+            if (n.shop && keys.length < 2 && net >= inp.keyCost && gaols.some(g => !st.seen[g] && dl[g] > finish + 30)) {
+              keys = [1].concat(keys).slice(0, 2); value -= inp.keyCost; net -= inp.keyCost; buy = 1;
+            }
+            const cand = {
+              par: st, j, lv, p, buy, arrive, t: finish, x: n.x, y: n.y, net, keys, mul: st.mul * (1 + n.runeUp),
+              value: st.value + value, h1: (st.h1 ^ Z1[j]) >>> 0, h2: (st.h2 ^ Z2[j]) >>> 0, seen: null, path: null,
+            };
+            cand.rank = cand.value + (TD - finish) * RATE - inp.short * 0.5 * shortBy(net, finish);
+            const sig = cand.h1 + ',' + cand.h2 + ',' + j, old = next.get(sig);
+            if (!old || old.rank < cand.rank) next.set(sig, cand);
+            offer(cand);
+          }
+        }
+        beam = [...next.values()].sort((a, b) => b.rank - a.rank).slice(0, WIDTH).map(grow);
+      }
+      return top.map(st => ({ st, end: Math.round(st.t + dist([st.x, st.y], c) / SPEED) }));
+    }
+    const fresh = { t: 0, x: inp.start[0], y: inp.start[1], seen: N.map(() => 0), h1: 0, h2: 0, net: 0, keys: inp.keys.slice(), mul: inp.runeMul, value: 0, path: [] };
+    let best = null;
+    for (const d1 of runDay(1, fresh)) {
+      const c1 = inp.circles[0], s1 = d1.st;
+      const start2 = { t: 0, x: c1[0], y: c1[1], seen: s1.seen, h1: s1.h1, h2: s1.h2, net: s1.net + inp.nightRunes * s1.mul, keys: s1.keys, mul: s1.mul, value: 0, path: [] };
+      const d2 = runDay(2, start2)[0];
+      const total = s1.fin + d2.st.fin;
+      if (!best || total > best.total) best = { total, d1, d2, start2 };
+    }
+    const day = (d, startLvl) => ({ stops: d.st.path, end: d.end, startLvl, lvl: level(d.st.net), net: Math.round(d.st.net), value: Math.round(d.st.value), keys: d.st.keys.length });
+    return { days: [day(best.d1, 1), day(best.d2, level(best.start2.net))], afterNight1: level(best.start2.net) };
+  }
+
+  const plan = (s, lo) => solve(prepare(s, lo).input);
+  return { NIGHTFARERS, RELIC, RELIC_NOTE, ROUTE_EFFECTS, WEAK, nodes, prepare, solve, plan };
+})();
+</script>
+<script>
 (() => {
   'use strict';
   const NR = window.NR, F = window.NRF;
@@ -450,7 +926,7 @@ window.NRF = (() => {
   const $ = id => document.getElementById(id);
   const NS = 'http://www.w3.org/2000/svg', XL = 'http://www.w3.org/1999/xlink';
   const svg = $('map'), stage = $('stage'), tip = $('tip'), msg = $('mapMsg'), baseImg = $('baseMap');
-  const L = { rings: $('lRings'), poi: $('lPoi'), spawn: $('lSpawn'), q: $('lQ') };
+  const L = { rings: $('lRings'), route: $('lRoute'), poi: $('lPoi'), stops: $('lStops'), spawn: $('lSpawn'), q: $('lQ') };
   const nlGrid = $('nlGrid'), nlNow = $('nlNow'), nlField = $('nlField'), seRow = $('seRow');
   const undoBtn = $('undoBtn'), namesBtn = $('namesBtn'), fullBtn = $('fullBtn'), fullBar = $('fullBar');
   const narrow = window.matchMedia('(max-width: 899px)');   // the stacked phone layout
@@ -736,6 +1212,7 @@ window.NRF = (() => {
       }
     }
     msg.innerHTML = m;
+    drawRoute(true);
     relayout();
   }
 
@@ -781,7 +1258,7 @@ window.NRF = (() => {
         else e.txt.setAttribute('transform', `translate(0 ${(half * .95 + lf * .85).toFixed(1)})`);
       }
     }
-    for (const g of [...L.spawn.children, ...L.q.children]) {
+    for (const g of [...L.spawn.children, ...L.q.children, ...L.stops.children]) {
       g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${u.toFixed(4)})`);
       const hit = g.querySelector('.hit');
       if (hit) hit.setAttribute('r', Math.min(28, 110 * k).toFixed(1));
@@ -947,8 +1424,8 @@ window.NRF = (() => {
     const tw = tip.offsetWidth, th = tip.offsetHeight;
     tip.style.left = clamp(sx, tw / 2 + 8, view.W - tw / 2 - 8) + 'px';
     const above = sy - th - 26;
-    // Keep the tip below the seed tag (and, full screen, below the top buttons and the notch).
-    const top = full ? Math.max(msg.offsetTop + msg.offsetHeight, fullBar.offsetTop + fullBar.offsetHeight) + 8 : 54;
+    // Keep the tip below the seed tag and route bar (and, full screen, below the top buttons and the notch).
+    const top = Math.max(msg.offsetTop + msg.offsetHeight, full ? fullBar.offsetTop + fullBar.offsetHeight : 0) + 8;
     tip.style.top = (above >= top ? above : Math.min(sy + 26, view.H - th - 8)) + 'px';
   }
   function hideTip() { tip.hidden = true; }
@@ -982,7 +1459,8 @@ window.NRF = (() => {
           <li><span><b>Shifting Earth</b>, if your map has one.</span></li>
           <li><span><b>Spawn point</b>: tap where you landed.</span></li>
           <li><span><b>One or two icons</b> the finder asks you to check on your map.</span></li>
-        </ol>`;
+        </ol>
+        ${R ? '<p>Set your Nightfarer and relics above as well, and once the seed is found the finder can plan your route for days 1 and 2.</p>' : ''}`;
     } else if (d.phase === 'spawn') {
       const sp = validSpawns(d.cands);
       h = `<div class="count"><b>${d.cands.length}</b> possible seeds · ${esc(nlName)} · ${esc(SE[S.se].long)}</div>
@@ -1037,10 +1515,12 @@ window.NRF = (() => {
         <button class="btn primary fullopen" type="button" data-act="full">Full-screen map</button>
         ${d.picked && d.cands.length > 1 && hist.length ? `<p class="note">You picked this from ${d.cands.length} possible seeds. Undo to go back.</p>` : ''}
         <dl class="facts">${facts.map(([t, v, sub]) => `<div><dt>${t}</dt><dd>${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`).join('')}</dl>
+        ${R ? '<section class="route" id="routeBox" aria-label="Route planner"></section>' : ''}
         <a href="${url}" target="_blank" rel="noopener">Seed ${id} on thefifthmatt’s site ↗</a>
         <details class="all"><summary>Every place on this map</summary>${list}</details>`;
     }
     card.innerHTML = h;
+    if (d.phase === 'result') renderRoute();
   }
   card.addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -1055,7 +1535,12 @@ window.NRF = (() => {
       setFull(true);
       goTo(p.x, p.y);
       showTip({ label: p.label, sub: p.sub }, [p.x, p.y]);
-    } else if (ds.act === 'full') setFull(true);
+    } else if (ds.stop !== undefined) goStop(+ds.stop);
+    else if (ds.day) { routeDay = +ds.day; routeShow = true; renderRoute(); drawRoute(); }
+    else if (ds.act === 'loadout') openSheet(false);
+    else if (ds.act === 'plan') startPlan();
+    else if (ds.act === 'routemap') showRouteOnMap();
+    else if (ds.act === 'full') setFull(true);
     else if (ds.act === 'nospawn') commit(s => { s.spawn = -1; });
     else if (ds.act === 'skip') skip();
     else if (ds.act === 'undo') undo();
@@ -1066,6 +1551,385 @@ window.NRF = (() => {
     for (const g of L.spawn.querySelectorAll('.spawn.hot')) g.classList.remove('hot');
     if (b) { const g = L.spawn.querySelector(`.spawn[data-spawn="${b.dataset.spawn}"]`); if (g) g.classList.add('hot'); }
   });
+
+  // ---------- route planner: the loadout sheet, planning, and the route on the map ----------
+  const R = window.NRR, RELICS = window.NR_RELICS || { groups: [], list: [] };
+  const PARTY = ['Solo', 'Duo', 'Trio'], RISK = ['Bold', 'Balanced', 'Safe'];
+  const RISK_HINT = ['Takes on tough fights a level earlier than usual.', 'Takes each fight at the level most players manage it.', 'Waits a level longer before tough fights.'];
+  const NF_NAMES = R ? R.NIGHTFARERS.map(n => n[0]) : [];
+  const RELIC_NAMES = new Set(RELICS.list.map(e => e[0]));
+  const knownRelic = n => typeof n === 'string' && (!RELICS.list.length || RELIC_NAMES.has(n) || (R && R.ROUTE_EFFECTS.has(n)));
+  const clock = t => { t = Math.max(0, Math.round(t)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+  const runesTxt = n => Math.round(n).toLocaleString('en-US');
+
+  // The loadout stays the same from run to run until it's changed here. Relics are kept per Nightfarer.
+  function readLoadout() {
+    const out = { nf: null, party: 3, risk: 0, relics: {} };
+    let o = null;
+    try { o = JSON.parse(store.get('nrsf.loadout') || 'null'); } catch (e) { o = null; }
+    if (!o || typeof o !== 'object') return out;
+    if (NF_NAMES.includes(o.nf)) out.nf = o.nf;
+    if ([1, 2, 3].includes(o.party)) out.party = o.party;
+    if ([-1, 0, 1].includes(o.risk)) out.risk = o.risk;
+    if (o.relics && typeof o.relics === 'object') {
+      for (const k of NF_NAMES) if (Array.isArray(o.relics[k])) out.relics[k] = [...new Set(o.relics[k].filter(knownRelic))];
+    }
+    return out;
+  }
+  const lo = readLoadout();
+  const saveLoadout = () => { store.set('nrsf.loadout', JSON.stringify(lo)); renderLoNow(); };
+  const myRelics = () => (lo.nf && lo.relics[lo.nf]) || [];
+  const routeRelics = () => (R ? myRelics().filter(n => R.ROUTE_EFFECTS.has(n)) : []);
+  const loKey = () => JSON.stringify([lo.nf, lo.party, lo.risk, routeRelics().sort()]);
+  function loSummary() {
+    const n = myRelics().length;
+    return `${lo.nf} · ${PARTY[lo.party - 1]} · ${RISK[lo.risk + 1]} · ${n ? `${n} relic effect${n === 1 ? '' : 's'}` : 'no relics'}`;
+  }
+
+  // loadout sheet
+  const sheet = $('sheet'), nfGrid = $('nfGrid'), partySeg = $('partySeg'), riskSeg = $('riskSeg'), sheetDone = $('sheetDone');
+  const relicSearch = $('relicSearch'), relicResults = $('relicResults'), relicChips = $('relicChips');
+  let sheetPlan = false;   // opened by the Plan button: the sheet's main button plans the route
+  if (R) {
+    nfGrid.innerHTML = R.NIGHTFARERS.map(([n, role]) => `<button class="nl" type="button" data-nf="${esc(n)}" aria-pressed="false"><b>${esc(n)}</b><span>${esc(role)}</span></button>`).join('');
+    partySeg.innerHTML = PARTY.map((p, i) => `<button type="button" data-party="${i + 1}" aria-pressed="false">${p}</button>`).join('');
+    riskSeg.innerHTML = RISK.map((p, i) => `<button type="button" data-risk="${i - 1}" aria-pressed="false">${p}</button>`).join('');
+  }
+  function renderSheet() {
+    for (const b of nfGrid.children) b.setAttribute('aria-pressed', String(b.dataset.nf === lo.nf));
+    for (const b of partySeg.children) b.setAttribute('aria-pressed', String(+b.dataset.party === lo.party));
+    for (const b of riskSeg.children) b.setAttribute('aria-pressed', String(+b.dataset.risk === lo.risk));
+    $('riskHint').textContent = RISK_HINT[lo.risk + 1];
+    relicSearch.disabled = !lo.nf;
+    relicSearch.placeholder = !lo.nf ? 'Pick your Nightfarer first' : RELICS.list.length ? `Search ${RELICS.list.length} relic effects` : 'Search relic effects';
+    renderChips();
+    renderResults();
+    sheetDone.textContent = sheetPlan ? 'Plan route' : 'Done';
+    sheetDone.disabled = sheetPlan && !lo.nf;
+  }
+  function renderChips() {
+    const mine = myRelics();
+    $('relicCount').textContent = !lo.nf ? '' : mine.length ? `${mine.length} chosen` : 'None chosen';
+    relicChips.hidden = !mine.length;
+    relicChips.innerHTML = mine.map(n => `<button class="chip relchip${R.ROUTE_EFFECTS.has(n) ? ' rt' : ''}" type="button" data-unrel="${esc(n)}" aria-label="Remove ${esc(n)}">${esc(n)}<span aria-hidden="true">×</span></button>`).join('');
+  }
+  const relRow = (name, sub) => `<button class="rel" type="button" data-rel="${esc(name)}" aria-pressed="${myRelics().includes(name)}"><span><b>${esc(name)}</b>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+  const relSub = (e, kind = true) => [kind ? esc(e[2] ? `${e[2]} only` : RELICS.groups[e[1]] || '') : '', e[3] ? 'Deep relic' : '',
+    R.ROUTE_EFFECTS.has(e[0]) ? '<span class="rt">Changes the route</span>' : ''].filter(Boolean).join(' · ');
+  function renderResults() {
+    if (!lo.nf) { relicResults.innerHTML = ''; return; }
+    const q = relicSearch.value.trim().toLowerCase();
+    if (!q) {
+      const own = RELICS.list.filter(e => e[2] === lo.nf);
+      relicResults.innerHTML = `<h3>Effects that change the route</h3>${[...R.ROUTE_EFFECTS].map(n => relRow(n, `<span class="rt">${esc(R.RELIC_NOTE[n])}</span>`)).join('')}` +
+        (own.length ? `<h3>${esc(lo.nf)} only</h3>${own.map(e => relRow(e[0], relSub(e, false))).join('')}` : '') +
+        '<p class="more">Search to add the other effects on your relics. They’re kept with your loadout, but only the effects marked above change the route.</p>';
+      return;
+    }
+    const words = q.split(/\s+/), MAX = 40;
+    const hits = RELICS.list.filter(e => (!e[2] || e[2] === lo.nf) && words.every(w => e[0].toLowerCase().includes(w)));
+    relicResults.innerHTML = !hits.length ? `<p class="more">No relic effect matches “${esc(relicSearch.value.trim())}”.</p>`
+      : hits.slice(0, MAX).map(e => relRow(e[0], relSub(e))).join('') + (hits.length > MAX ? `<p class="more">${hits.length - MAX} more. Keep typing to narrow the list.</p>` : '');
+  }
+  function toggleRelic(name, on) {
+    if (!lo.nf) return;
+    const list = myRelics().slice(), i = list.indexOf(name);
+    if (on === undefined) on = i < 0;
+    if (on && i < 0) list.push(name);
+    if (!on && i >= 0) list.splice(i, 1);
+    lo.relics[lo.nf] = list;
+    saveLoadout();
+    renderChips();
+    for (const b of relicResults.querySelectorAll('[data-rel]')) if (b.dataset.rel === name) b.setAttribute('aria-pressed', String(on));
+  }
+  function openSheet(plan) {
+    if (!R) return;
+    sheetPlan = !!plan;
+    relicSearch.value = '';
+    renderSheet();
+    hideTip();
+    document.documentElement.classList.add('sheetopen');
+    sheet.returnValue = '';
+    if (typeof sheet.showModal === 'function') { try { sheet.showModal(); } catch (e) { sheet.setAttribute('open', ''); } }
+    else sheet.setAttribute('open', '');
+    sheet.querySelector('.sheet-body').scrollTop = 0;
+  }
+  function closeSheet(v) {
+    if (typeof sheet.close === 'function') sheet.close(v);
+    else { sheet.removeAttribute('open'); afterSheet(v); }
+  }
+  function afterSheet(v) {
+    document.documentElement.classList.remove('sheetopen');
+    const plan = v === 'plan' && sheetPlan;
+    sheetPlan = false;
+    if (cur.phase === 'result') renderRoute();
+    if (plan) startPlan();
+  }
+  // The Nightfarer row under the map pickers: open the loadout any time, before or after the seed is found.
+  const loField = $('loField'), loNow = $('loNow');
+  function renderLoNow() {
+    loField.hidden = !R;
+    if (!R) return;
+    const n = myRelics().length, rel = n ? `${n} relic effect${n === 1 ? '' : 's'}` : 'no relics';
+    loNow.classList.toggle('unset', !lo.nf);
+    loNow.innerHTML = lo.nf
+      ? `<b>${esc(lo.nf)}</b><span>${PARTY[lo.party - 1]} · ${RISK[lo.risk + 1]} · ${rel}</span><em>Change</em>`
+      : '<b>Not chosen yet</b><em>Choose</em>';
+    loNow.setAttribute('aria-label', lo.nf ? `Nightfarer: ${lo.nf}, ${PARTY[lo.party - 1]}, ${RISK[lo.risk + 1]}, ${rel}. Change Nightfarer and relics` : 'Choose your Nightfarer and relics');
+  }
+  loNow.addEventListener('click', () => openSheet(false));
+  renderLoNow();
+  nfGrid.addEventListener('click', e => { const b = e.target.closest('[data-nf]'); if (b) { lo.nf = b.dataset.nf; saveLoadout(); renderSheet(); } });
+  partySeg.addEventListener('click', e => { const b = e.target.closest('[data-party]'); if (b) { lo.party = +b.dataset.party; saveLoadout(); renderSheet(); } });
+  riskSeg.addEventListener('click', e => { const b = e.target.closest('[data-risk]'); if (b) { lo.risk = +b.dataset.risk; saveLoadout(); renderSheet(); } });
+  relicSearch.addEventListener('input', renderResults);
+  relicResults.addEventListener('click', e => { const b = e.target.closest('[data-rel]'); if (b) toggleRelic(b.dataset.rel); });
+  relicChips.addEventListener('click', e => { const b = e.target.closest('[data-unrel]'); if (b) toggleRelic(b.dataset.unrel, false); });
+  $('sheetClose').addEventListener('click', () => closeSheet(''));
+  sheetDone.addEventListener('click', () => closeSheet(sheetPlan ? 'plan' : ''));
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(''); });   // a tap on the backdrop
+  sheet.addEventListener('close', () => afterSheet(sheet.returnValue));
+
+  // Planning runs in a Web Worker built from NRR.solve, so a slow phone keeps scrolling; it falls back to
+  // the main thread where workers aren't allowed.
+  const routes = new Map();   // seed id → the latest plan for it
+  let routeDay = 1, routeShow = true, planning = null, routeErr = null, reqSeq = 0;
+  let worker = null, workerFailed = false;
+  const pending = new Map();
+  function solveAsync(input) {
+    return new Promise((resolve, reject) => {
+      const local = () => setTimeout(() => { try { resolve(R.solve(input)); } catch (err) { reject(err); } }, 40);
+      if (!worker && !workerFailed) {
+        try {
+          const src = `const solve = ${R.solve.toString()};\nself.onmessage = e => {\n  let out;\n  try { out = { id: e.data.id, res: solve(e.data.input) }; } catch (err) { out = { id: e.data.id, err: String(err) }; }\n  self.postMessage(out);\n};\n`;
+          worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+          worker.onmessage = e => {
+            const p = pending.get(e.data.id);
+            if (!p) return;
+            pending.delete(e.data.id);
+            if (e.data.err) p.reject(new Error(e.data.err)); else p.resolve(e.data.res);
+          };
+          worker.onerror = ev => {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            workerFailed = true;
+            try { worker.terminate(); } catch (err) { /* ignore */ }
+            worker = null;
+            for (const p of pending.values()) p.local();
+            pending.clear();
+          };
+        } catch (err) { workerFailed = true; worker = null; }
+      }
+      if (!worker) { local(); return; }
+      const id = ++reqSeq;
+      pending.set(id, { resolve, reject, local });
+      worker.postMessage({ id, input });
+    });
+  }
+  function startPlan() {
+    if (!R || cur.phase !== 'result') return;
+    if (!lo.nf) { openSheet(true); return; }
+    const s = cur.seed;
+    if (planning && planning.seed === s[0]) return;
+    const relics = myRelics().slice(), key = loKey(), summary = loSummary(), id = ++reqSeq;
+    let prep;
+    try { prep = R.prepare(s, { nf: lo.nf, party: lo.party, risk: lo.risk, relics }); } catch (err) { routeErr = s[0]; renderRoute(); return; }
+    planning = { seed: s[0], id };
+    routeErr = null;
+    renderRoute();
+    const done = ok => {
+      if (planning && planning.id === id) planning = null;
+      if (cur.phase !== 'result' || cur.seed[0] !== s[0]) return;
+      if (ok) { routeDay = 1; routeShow = true; }
+      renderRoute();
+      drawRoute();
+    };
+    solveAsync(prep.input).then(res => {
+      routes.set(s[0], { key, summary, relics, res, meta: prep.meta, input: prep.input });
+      done(true);
+    }, () => { routeErr = s[0]; done(false); });
+  }
+
+  // The route section of the result card.
+  function relicTag(kind, relics) {
+    const RL = R.RELIC, has = n => relics.includes(n);
+    if (kind === 'rise' && has(RL.rise)) return '+18% max FP';
+    if (kind === 'evergaol' && has(RL.gaol)) return '+5% attack';
+    if (kind === 'fort' && has(RL.fort)) return '+5.5% runes';
+    if (kind === 'gchurch' && has(RL.church)) return '+5% max HP';
+    if (kind === 'camp' && has(RL.camp)) return '+7.5% stamina';
+    if (kind === 'ruins' && has(RL.ruin)) return '+4 Arcane';
+    return '';
+  }
+  function stopNote(n, st, r) {
+    const out = [esc(n.where), st.after > st.lvl ? `Lv ${st.lvl} → ${st.after}` : `Lv ${st.lvl}`];
+    if (n.needKey) out.push(st.p >= 0.99 ? '<em>uses a Stonesword Key</em>' : '<em>needs a Stonesword Key</em> from a chest earlier in the run');
+    if (st.buy) out.push(`<em>buy a Stonesword Key</em> for ${runesTxt(r.input.keyCost)} runes`);
+    if (n.key) out.push(n.kind === 'fort' ? 'chests often hold a Stonesword Key' : 'may hold a Stonesword Key');
+    if (n.flask) out.push('+1 flask charge');
+    if (n.weak) out.push(`<em>${esc(n.aff)} gear</em> for the Nightlord’s weakness`);
+    if (n.red) out.push('red marker: the stronger version');
+    const tag = relicTag(n.kind, r.relics);
+    if (tag) out.push(`<em>${tag}</em> from your relic`);
+    return out.join(' · ');
+  }
+  function routeNotes(r, s) {
+    const out = [], RL = R.RELIC, has = n => r.relics.includes(n);
+    const all = r.res.days.flatMap((d, i) => d.stops.map(st => ({ st, n: r.meta[st.j], day: i + 1 })));
+    const count = k => all.filter(x => x.n.kind === k).length;
+    const each = (label, k, gain) => {
+      const n = count(k);
+      out.push(`<b>${label}</b>: ${n ? `${n} on the route, ${gain} each` : 'none fit this route'}.`);
+    };
+    const weak = (R.WEAK[s[1]] || []).join(' and ');
+    if (weak) out.push(`<b>${esc(V.nl[s[1]])}</b> is weak to ${esc(weak)}, so places that drop ${esc(weak)} gear rank higher.`);
+    if (has(RL.key)) {
+      const first = all.find(x => x.n.needKey);
+      out.push(first ? `<b>Starting Stonesword Key</b>: opens ${esc(first.n.title)} on day ${first.day}.` : '<b>Starting Stonesword Key</b>: no evergaol fits this route, so it goes unused.');
+    }
+    if (has(RL.rise)) each('Sorcerer’s Rise relic', 'rise', '+18% max FP');
+    if (has(RL.gaol)) each('Evergaol relic', 'evergaol', '+5% attack');
+    if (has(RL.fort)) each('Fort relic', 'fort', '+5.5% runes and item discovery');
+    if (has(RL.church)) each('Great Church relic', 'gchurch', '+5% max HP');
+    if (has(RL.camp)) each('Great Encampment relic', 'camp', '+7.5% max stamina');
+    if (has(RL.ruin)) each('Ruins relic', 'ruins', '+4 Arcane');
+    if (has(RL.runesUp) || has(RL.runesDown)) out.push(`<b>Rune relics</b>: ${[has(RL.runesUp) && '+3.5%', has(RL.runesDown) && '−10%'].filter(Boolean).join(' and ')} runes, counted in the levels above.`);
+    if (has(RL.disc) || has(RL.disc2)) out.push(`<b>Shop discount</b>: a Stonesword Key costs ${runesTxt(r.input.keyCost)} runes at a Township.`);
+    if (all.some(x => x.n.needKey && x.st.p < 0.99)) out.push('Fort and Great Church chests and caravan camps often drop Stonesword Keys, but not always. Skip an evergaol that needs one if you haven’t found a key.');
+    const other = r.relics.length - r.relics.filter(n => R.ROUTE_EFFECTS.has(n)).length;
+    if (other) out.push(`${other} other relic effect${other === 1 ? '' : 's'} in your loadout ${other === 1 ? 'doesn’t' : 'don’t'} change the route.`);
+    return out;
+  }
+  function renderRoute() {
+    const box = $('routeBox');
+    if (!box || !R || cur.phase !== 'result') return;
+    const s = cur.seed, r = routes.get(s[0]), busy = !!planning && planning.seed === s[0];
+    let h = `<div class="route-top"><span class="eyebrow">Route for days 1 and 2</span><button class="linkbtn" type="button" data-act="loadout">Edit loadout</button></div>`;
+    if (!r) {
+      h += `<div class="lo-line">${lo.nf ? `Loadout: <b>${esc(loSummary())}</b>` : 'Set your Nightfarer and relics first. They’re remembered for every run.'}</div>
+        <p>Picks the camps, bosses and buildings worth clearing and the order to clear them in. Tough fights wait until you’ve levelled for them, and each day ends inside the night circle before it closes.</p>
+        <button class="btn primary" type="button" data-act="plan"${busy ? ' disabled' : ''}>${busy ? 'Planning…' : lo.nf ? 'Plan day 1 and day 2' : 'Set loadout and plan'}</button>
+        ${routeErr === s[0] ? '<p class="note">Couldn’t plan this seed. Try again.</p>' : ''}`;
+      box.innerHTML = h;
+      return;
+    }
+    const D = r.res.days, d = D[routeDay - 1], meta = r.meta;
+    h += `<div class="lo-line">Planned for <b>${esc(r.summary)}</b></div>`;
+    if (r.key !== loKey()) {
+      h += `<div class="stale"><span>Your loadout has changed since this plan.</span><button class="btn" type="button" data-act="plan"${busy ? ' disabled' : ''}>${busy ? 'Planning…' : 'Plan again'}</button></div>`;
+    }
+    h += `<div class="seg days" role="tablist" aria-label="Day">${D.map((x, i) =>
+      `<button type="button" role="tab" data-day="${i + 1}" aria-selected="${routeDay === i + 1}">Day ${i + 1}<small>${x.stops.length} stops · Lv ${x.startLvl} → ${x.lvl}</small></button>`).join('')}</div>`;
+    const nb = V.boss[s[routeDay === 1 ? 5 : 6]], nc = V.circle[s[routeDay === 1 ? 8 : 9]];
+    const rows = [routeDay === 1
+      ? `<li class="cap"><div><span class="no" aria-hidden="true"></span><span class="what"><b>Land at ${esc(V.spawn[s[3]])}</b><small>Lv 1${r.input.keys.length ? ' · Stonesword Key in hand' : ''}</small></span><time>0:00</time></div></li>`
+      : `<li class="cap"><div><span class="no" aria-hidden="true"></span><span class="what"><b>Set out from the Night 1 circle</b><small>Lv ${d.startLvl} after ${esc(V.boss[s[5]])}</small></span><time>0:00</time></div></li>`];
+    d.stops.forEach((st, i) => {
+      const n = meta[st.j];
+      rows.push(`<li><button type="button" data-stop="${i}"><span class="no">${i + 1}</span><span class="what"><b>${esc(n.title)}</b><small>${stopNote(n, st, r)}</small></span><time>${clock(st.arrive)}</time></button></li>`);
+    });
+    rows.push(`<li class="cap night"><div><span class="no" aria-hidden="true"></span><span class="what"><b>Night ${routeDay}: ${esc(nb)}</b><small>Circle at ${esc(nc)} · Lv ${d.lvl}${routeDay === 1 ? `, Lv ${r.res.afterNight1} after the boss` : ''}</small></span><time>${clock(d.end)}</time></div></li>`);
+    h += `<ol class="stops d${routeDay}" aria-label="Day ${routeDay} stops">${rows.join('')}</ol>
+      <button class="btn" type="button" data-act="routemap" style="justify-self:start">Show day ${routeDay} on the map</button>`;
+    const notes = routeNotes(r, s);
+    if (notes.length) h += `<ul class="notes">${notes.map(x => `<li><span>${x}</span></li>`).join('')}</ul>`;
+    h += '<p class="note">Times are the in-game clock when you reach each place. Fight lengths and loot values are estimates, and map events, mines, merchants and buried treasure aren’t planned.</p>';
+    box.innerHTML = h;
+  }
+
+  // The route on the map: a line through the day's stops, numbered badges, and a dotted last leg to the circle.
+  const spawnXY = s => G.spawn[V.spawn[s[3]]] || [768, 768];
+  const circleXY = (s, n) => G.circle[V.circle[s[n === 1 ? 8 : 9]]] || [768, 768];
+  function routePoints(r, s) {
+    const day = r.res.days[routeDay - 1];
+    return [routeDay === 1 ? spawnXY(s) : circleXY(s, 1), ...day.stops.map(st => [r.meta[st.j].x, r.meta[st.j].y]), circleXY(s, routeDay)];
+  }
+  function drawRoute(inRender) {
+    L.route.replaceChildren();
+    L.stops.replaceChildren();
+    for (const e of poiEls) e.g.classList.remove('offroute');
+    const r = R && cur.phase === 'result' && routes.get(cur.seed[0]);
+    const on = !!r && routeShow;
+    svg.classList.toggle('routing', on);
+    syncRouteBar(r);
+    if (on) {
+      const s = cur.seed, day = r.res.days[routeDay - 1], cls = 'd' + routeDay;
+      const pts = routePoints(r, s), end = pts.pop(), last = pts[pts.length - 1];
+      const g = el('g', { class: cls }, L.route);
+      el('polyline', { class: 'rhalo', points: [...pts, end].map(p => p.join(',')).join(' ') }, g);
+      if (pts.length > 1) el('polyline', { class: 'rline', points: pts.map(p => p.join(',')).join(' ') }, g);
+      el('line', { class: 'rline last', x1: last[0], y1: last[1], x2: end[0], y2: end[1] }, g);
+      const placed = [];
+      day.stops.forEach((st, i) => {
+        const n = r.meta[st.j];
+        const near = placed.filter(([x, y]) => Math.hypot(x - n.x, y - n.y) < 30).length;   // the castle's stops share a spot
+        placed.push([n.x, n.y]);
+        const b = el('g', { class: 'rstop poi ' + cls, 'data-x': n.x, 'data-y': n.y }, L.stops);
+        b.__tip = { label: `${i + 1}. ${n.title}`, sub: `Day ${routeDay} · ${clock(st.arrive)} · Lv ${st.lvl} · ${n.where}` };
+        b.__xy = [n.x, n.y];
+        const inner = el('g', { transform: `translate(${12 + near * 23} -12)` }, b);
+        el('circle', { r: 10.5 }, inner);
+        el('text', {}, inner).textContent = String(i + 1);
+      });
+      const slots = new Set(day.stops.map(st => r.meta[st.j].slot));
+      for (const e of poiEls) if (!slots.has(e.p.slot)) e.g.classList.add('offroute');
+    }
+    if (!inRender) relayout();
+  }
+  function syncRouteBar(r) {
+    let bar = $('routeBar');
+    if (!r) { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'routebar';
+      bar.id = 'routeBar';
+      bar.setAttribute('role', 'group');
+      bar.setAttribute('aria-label', 'Route on the map');
+      msg.appendChild(bar);
+    }
+    bar.innerHTML = routeShow
+      ? [1, 2].map(n => `<button type="button" data-rday="${n}" aria-pressed="${routeDay === n}">Day ${n}</button>`).join('') + '<button type="button" data-rday="0" aria-label="Hide the route" title="Hide the route">&times;</button>'
+      : `<button type="button" data-rday="${routeDay}">Show route</button>`;
+  }
+  msg.addEventListener('click', e => {
+    const b = e.target.closest('[data-rday]');
+    if (!b) return;
+    const n = +b.dataset.rday;
+    if (n) { routeDay = n; routeShow = true; } else routeShow = false;
+    hideTip();
+    drawRoute();
+    renderRoute();
+  });
+  // Frame a set of map points, clear of the seed tag above and the zoom buttons below.
+  function fitPoints(pts) {
+    if (!view.W || !pts.length) return;
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const top = msg.offsetTop + msg.offsetHeight + 16, bottom = 70, side = 30;
+    view.k = clamp(Math.min((view.W - 2 * side) / Math.max(x1 - x0, 80), (view.H - top - bottom) / Math.max(y1 - y0, 80)), view.k0, view.k0 * MAX_ZOOM);
+    view.cx = (x0 + x1) / 2;
+    view.cy = (y0 + y1) / 2 - (top - bottom) / 2 / view.k;
+    hideTip();
+    applyView();
+  }
+  function showRouteOnMap() {
+    const r = routes.get(cur.seed[0]);
+    if (!r) return;
+    routeShow = true;
+    drawRoute();
+    setFull(true);
+    fitPoints(routePoints(r, cur.seed));
+    if (!full && narrow.matches) stage.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+  }
+  function goStop(i) {
+    const r = routes.get(cur.seed[0]), st = r && r.res.days[routeDay - 1].stops[i];
+    if (!st) return;
+    const n = r.meta[st.j];
+    routeShow = true;
+    drawRoute();
+    setFull(true);
+    goTo(n.x, n.y);
+    showTip({ label: `${i + 1}. ${n.title}`, sub: `Day ${routeDay} · ${clock(st.arrive)} · Lv ${st.lvl} · ${n.where}` }, [n.x, n.y]);
+  }
 
   // ---------- render ----------
   function syncHash(d) {
@@ -1132,7 +1996,7 @@ window.NRF = (() => {
   namesBtn.addEventListener('click', toggleLabels);
 
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || sheet.open) return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;

@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "nightreign-seed-finder"
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "_site"
-ASSETS = ["data.js", "maps", "icons"]
+ASSETS = ["data.js", "relics.js", "maps", "icons"]
 
 body = (SRC / "index.html").read_text(encoding="utf-8")
 
@@ -55,7 +55,7 @@ for name in ASSETS:
     src = SRC / name
     (shutil.copytree if src.is_dir() else shutil.copy2)(src, OUT / name)
 
-missing = [ref for ref in re.findall(r'(?:src|href)="((?:maps|icons)/[^"$]+|data\.js)"', page)
+missing = [ref for ref in re.findall(r'(?:src|href)="((?:maps|icons)/[^"$]+|data\.js|relics\.js)"', page)
            if not (OUT / ref).exists()]
 if missing:
     sys.exit(f"build_site: missing assets {missing}")
