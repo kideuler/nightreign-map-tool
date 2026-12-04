@@ -25,6 +25,8 @@
   --route1: #ffb547;     /* day 1 route: late-afternoon amber */
   --route2: #6fe3cf;     /* day 2 route: teal */
   --route-ink: #10131a;  /* numbers on route badges */
+  --avoid: #ff8d77;      /* bosses you'd rather skip */
+  --avoid-wash: rgba(229, 88, 63, .15);
   --display: "Cinzel", "Trajan Pro", "Palatino Linotype", Georgia, serif;
   --body: "Barlow", "Segoe UI", system-ui, -apple-system, sans-serif;
   --cond: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
@@ -51,7 +53,7 @@ a { color: var(--gold); text-underline-offset: 3px; }
   gap: 14px;
   padding-block: 14px 22px;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "bar" "pick" "map" "lower";
+  grid-template-areas: "bar" "tabs" "pick" "map" "lower";
 }
 
 /* header */
@@ -94,16 +96,6 @@ a { color: var(--gold); text-underline-offset: 3px; }
 .nl-now b { font: 700 17px/1 var(--cond); color: var(--gold); }
 .nl-now span { font: 500 14px/1 var(--cond); color: var(--fog); }
 .nl-now em { margin-left: auto; font: 600 14px/1 var(--cond); font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
-/* The Nightfarer row looks like the Nightlord row but stays neutral: it sets up the route, not the seed. */
-.lo-now {
-  width: 100%; appearance: none; cursor: pointer; text-align: left; display: flex; align-items: baseline; gap: 10px;
-  border: 1px solid var(--rim); background: var(--slate); border-radius: 8px; padding: 9px 12px;
-}
-.lo-now:hover { background: var(--slate-hi); }
-.lo-now b { flex: none; font: 700 17px/1 var(--cond); }
-.lo-now span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 14px/1.1 var(--cond); color: var(--fog); }
-.lo-now em { flex: none; margin-left: auto; font: 600 14px/1 var(--cond); font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
-.lo-now.unset b { color: var(--fog); font-weight: 600; }
 .se-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .se {
   appearance: none; cursor: pointer; border: 1px solid var(--rim); background: var(--slate); border-radius: 8px;
@@ -270,7 +262,7 @@ details.all li button {
 details.all li button:hover span:first-child { color: var(--gold); }
 details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 var(--cond); text-align: right; }
 
-/* route planner: the card section, the map's route layers and the loadout sheet */
+/* route planner: the card section and the map's route layers */
 .route { display: grid; gap: 11px; padding-top: 14px; border-top: 1px solid var(--rim); }
 .route-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .lo-line { font: 500 15px/1.35 var(--cond); color: var(--fog); }
@@ -331,22 +323,79 @@ details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 
 .routebar button[aria-pressed="true"][data-rday="1"] { color: var(--route1); background: rgba(255, 181, 71, .14); }
 .routebar button[aria-pressed="true"][data-rday="2"] { color: var(--route2); background: rgba(111, 227, 207, .12); }
 
-html.sheetopen, html.sheetopen body { overflow: hidden; }
-.sheet {
-  padding: 0; border: 1px solid var(--rim); border-radius: 14px; background: var(--slate); color: var(--ash);
-  width: min(620px, calc(100% - 32px)); max-width: none; max-height: min(88vh, 900px); box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+/* tabs: the finder, the loadout and boss difficulty. On desktop they share the right-hand column beside the map;
+   on phones each tab has the page to itself and the tab bar stays pinned to the top. */
+[hidden] { display: none !important; }
+.tabs { grid-area: tabs; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--rim); }
+.tab {
+  appearance: none; border: 0; background: none; cursor: pointer; position: relative; min-height: 48px; padding: 7px 6px 9px;
+  display: grid; align-content: center; justify-items: center; gap: 4px; color: var(--fog); min-width: 0;
 }
-.sheet[open] { display: flex; flex-direction: column; }
-.sheet::backdrop { background: rgba(4, 6, 10, .72); }
-.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 12px; border-bottom: 1px solid var(--rim); }
-.sheet-head h2 { margin: 4px 0 0; font: 700 21px/1.1 var(--display); letter-spacing: .02em; }
-.sheet-body { overflow: auto; overscroll-behavior: contain; min-height: 0; flex: 1 1 auto; padding: 14px 16px 20px; display: grid; gap: 18px; align-content: start; }
-.sheet-foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rim);
-  padding: 10px 16px max(10px, env(safe-area-inset-bottom, 0px));
+.tab b { font: 700 14px/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; }
+.tab small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13px/1 var(--cond); font-variant-numeric: tabular-nums; }
+.tab:hover { color: var(--ash); }
+.tab[aria-selected="true"] { color: var(--ash); }
+.tab[aria-selected="true"] b { color: var(--gold); }
+.tab[aria-selected="true"]::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -1px; height: 2px; border-radius: 2px; background: var(--gold); }
+.tab:focus-visible { outline-offset: -3px; }
+.app:not([data-tab="seed"]) .pickers, .app:not([data-tab="seed"]) .lower { display: none; }
+.panel {
+  grid-area: pick / pick / lower / lower; min-width: 0; display: flex; flex-direction: column;
+  background: var(--slate); border: 1px solid var(--rim); border-radius: var(--r);
 }
-.sheet-foot .btn { min-width: 120px; }
-.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.panel-body { padding: 16px; display: grid; gap: 22px; align-content: start; }
+.panel-head { display: grid; gap: 7px; }
+.panel-head h2 { margin: 0; font: 700 21px/1.15 var(--display); letter-spacing: .02em; text-wrap: balance; }
+.panel-head p { margin: 0; color: var(--fog); font-size: 14.5px; max-width: 62ch; }
+.panel-foot {
+  position: sticky; bottom: 0; z-index: 1; margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px; border-top: 1px solid var(--rim); background: var(--slate); border-radius: 0 0 var(--r) var(--r);
+}
+.panel-foot .hint { min-width: 0; line-height: 1.25; }
+.panel-foot .btn { flex: none; min-width: 112px; }
+.links { display: flex; gap: 14px; }
+
+/* boss difficulty rows: name and Avoid on top, where it turns up and the level stepper below */
+.boss {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "bn avoid" "bw step";
+  column-gap: 12px; row-gap: 6px; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(42, 51, 70, .6);
+}
+.boss .bn { grid-area: bn; font-weight: 600; font-size: 15px; line-height: 1.25; }
+.boss .bw { grid-area: bw; font: 500 13.5px/1.3 var(--cond); color: var(--fog); }
+.boss .bw em { font-style: normal; color: var(--gold); }
+.avoid {
+  grid-area: avoid; justify-self: end; appearance: none; cursor: pointer; min-height: 30px; padding: 0 13px;
+  border: 1px solid var(--rim); border-radius: 999px; background: var(--night); color: var(--fog); font: 600 14px/1 var(--cond); letter-spacing: .04em;
+}
+.avoid:hover { color: var(--ash); border-color: #4a5570; }
+.avoid[aria-pressed="true"] { color: var(--avoid); border-color: rgba(255, 141, 119, .7); background: var(--avoid-wash); }
+.step {
+  grid-area: step; justify-self: end; display: grid; grid-template-columns: 40px 66px 40px; height: 36px;
+  border: 1px solid var(--rim); border-radius: 8px; overflow: hidden; background: var(--night);
+}
+.step button { appearance: none; border: 0; background: none; cursor: pointer; padding: 0; font: 600 20px/1 var(--cond); color: var(--ash); }
+.step button:hover:not(:disabled) { background: var(--slate-hi); }
+.step button:disabled { color: #3d4659; cursor: default; }
+.step output { display: grid; place-items: center; border-inline: 1px solid var(--rim); font: 600 15px/1 var(--cond); font-variant-numeric: tabular-nums; }
+.boss.changed .step output { color: var(--gold); }
+.boss.avoided .bn { color: var(--avoid); }
+.blist { margin-top: 12px; }
+.bgroup { border-top: 1px solid var(--rim); }
+.bgroup:last-child { border-bottom: 1px solid var(--rim); }
+.bgroup summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 13px 2px;
+  font: 600 13px/1 var(--cond); letter-spacing: .16em; text-transform: uppercase;
+}
+.bgroup summary::-webkit-details-marker { display: none; }
+.bgroup summary::before {
+  content: ""; flex: none; width: 7px; height: 7px; margin: 0 3px 2px 1px;
+  border-right: 2px solid var(--fog); border-bottom: 2px solid var(--fog); transform: rotate(-45deg);
+}
+.bgroup[open] summary::before { transform: rotate(45deg); margin-bottom: 4px; }
+.bgroup summary small { margin-left: auto; color: var(--fog); font: 500 13.5px/1 var(--cond); letter-spacing: .02em; text-transform: none; }
+.bgroup summary:hover { color: var(--gold); }
+.bgroup .boss:last-child { border-bottom: 0; }
+.reset-wait { color: var(--avoid); }
 .sub-hint { margin: 7px 0 0; font: 500 13.5px/1.3 var(--cond); color: var(--fog); }
 .search {
   width: 100%; appearance: none; border: 1px solid var(--rim); background: var(--night); color: var(--ash); border-radius: 8px;
@@ -373,10 +422,15 @@ html.sheetopen, html.sheetopen body { overflow: hidden; }
 .relchip span { color: var(--fog); font-size: 16px; line-height: .8; }
 .more { margin: 10px 0 0; font: 500 13.5px/1.3 var(--cond); color: var(--fog); }
 @media (max-width: 899px) {
-  .sheet { width: 100%; margin: auto 0 0; border-radius: 14px 14px 0 0; border-width: 1px 0 0; max-height: 92vh; max-height: 92dvh; }
-  .sheet-head, .sheet-body, .sheet-foot { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .app:not([data-tab="seed"]) .stage { display: none; }
+  .tabs {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: var(--night);
+    box-shadow: 0 0 0 100vmax var(--night); clip-path: inset(0 -100vmax);
+  }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--night); }
+  html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 60px); }
+  .panel-foot { padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
 }
-@media (max-width: 420px) { .two { grid-template-columns: minmax(0, 1fr); } }
 
 /* footer */
 .foot { display: grid; gap: 5px; font-size: 12.5px; line-height: 1.45; color: var(--fog); }
@@ -391,11 +445,12 @@ html.sheetopen, html.sheetopen body { overflow: hidden; }
   .app {
     height: 100%; column-gap: 22px;
     grid-template-columns: minmax(0, 1fr) 380px;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas: "map bar" "map pick" "map lower";
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "map bar" "map tabs" "map pick" "map lower";
   }
   .stage { aspect-ratio: auto; height: 100%; max-height: none; min-height: 0; }
   .lower { min-height: 0; overflow: auto; overscroll-behavior: contain; padding-bottom: 4px; }
+  .panel { min-height: 0; overflow: auto; overscroll-behavior: contain; }
   .fullopen { display: none; }
 }
 /* Full-screen map on phones once the seed is known: the stage covers the whole viewport and the page
@@ -427,14 +482,20 @@ html.sheetopen, html.sheetopen body { overflow: hidden; }
 }
 </style>
 
-<div class="app">
-  <header class="bar">
+<div class="app" id="app" data-tab="seed">
+  <header class="bar" id="bar">
     <div class="brand"><small>Elden Ring Nightreign</small><b>Seed Finder</b></div>
     <div class="bar-actions">
       <button class="btn" id="undoBtn" type="button" disabled>Undo</button>
       <button class="btn" id="newBtn" type="button">New run</button>
     </div>
   </header>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections" hidden>
+    <button class="tab" type="button" role="tab" id="tab-seed" data-tab="seed" aria-selected="true" aria-controls="lower"><b>Seed</b><small id="tabSeedSub"></small></button>
+    <button class="tab" type="button" role="tab" id="tab-loadout" data-tab="loadout" aria-selected="false" aria-controls="loadoutPanel" tabindex="-1"><b>Loadout</b><small id="tabLoSub"></small></button>
+    <button class="tab" type="button" role="tab" id="tab-bosses" data-tab="bosses" aria-selected="false" aria-controls="bossPanel" tabindex="-1"><b>Bosses</b><small id="tabBossSub"></small></button>
+  </nav>
 
   <section class="pickers" aria-label="Run setup">
     <div class="field nl" id="nlField">
@@ -445,10 +506,6 @@ html.sheetopen, html.sheetopen body { overflow: hidden; }
     <div class="field">
       <div class="field-head"><span class="eyebrow" id="seLabel">Shifting Earth</span><span class="hint">Pick the map that matches yours</span></div>
       <div class="se-row" id="seRow" role="group" aria-labelledby="seLabel"></div>
-    </div>
-    <div class="field" id="loField" hidden>
-      <div class="field-head"><span class="eyebrow" id="loLabel">Nightfarer and relics</span><span class="hint">For the route planner</span></div>
-      <button class="lo-now" id="loNow" type="button"></button>
     </div>
   </section>
 
@@ -486,41 +543,55 @@ html.sheetopen, html.sheetopen body { overflow: hidden; }
       <p class="keys">Keys: 1–4 answer · 0 not sure · Z undo · N new run · L names · + − zoom</p>
     </footer>
   </div>
-</div>
 
-<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
-  <div class="sheet-head">
-    <div><span class="eyebrow">Route planner</span><h2 id="sheetTitle">Your loadout</h2></div>
-    <button class="tool sym" type="button" id="sheetClose" aria-label="Close">&times;</button>
-  </div>
-  <div class="sheet-body">
-    <div class="field">
-      <div class="field-head"><span class="eyebrow" id="nfLabel">Nightfarer</span></div>
-      <div class="nl-grid" id="nfGrid" role="group" aria-labelledby="nfLabel"></div>
-    </div>
-    <div class="two">
+  <section class="panel" id="loadoutPanel" role="tabpanel" aria-labelledby="tab-loadout" hidden>
+    <div class="panel-body">
+      <div class="panel-head">
+        <span class="eyebrow">Route planner</span>
+        <h2>Your loadout</h2>
+        <p>Kept for every run until you change it.</p>
+      </div>
+      <div class="field">
+        <div class="field-head"><span class="eyebrow" id="nfLabel">Nightfarer</span><span class="hint" id="nfHint"></span></div>
+        <div class="nl-grid" id="nfGrid" role="group" aria-labelledby="nfLabel"></div>
+      </div>
       <div class="field">
         <div class="field-head"><span class="eyebrow" id="partyLabel">Team</span></div>
         <div class="seg" id="partySeg" role="group" aria-labelledby="partyLabel"></div>
       </div>
       <div class="field">
-        <div class="field-head"><span class="eyebrow" id="riskLabel">Fights</span></div>
+        <div class="field-head"><span class="eyebrow" id="relicLabel">Relic effects</span><span class="hint" id="relicCount"></span></div>
+        <div class="chips" id="relicChips"></div>
+        <input class="search" type="search" id="relicSearch" aria-labelledby="relicLabel" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <div class="results" id="relicResults"></div>
+      </div>
+    </div>
+    <div class="panel-foot"><span class="hint foot-note"></span><button class="btn primary" type="button" data-act="paneldone">Done</button></div>
+  </section>
+
+  <section class="panel" id="bossPanel" role="tabpanel" aria-labelledby="tab-bosses" hidden>
+    <div class="panel-body">
+      <div class="panel-head">
+        <span class="eyebrow">Route planner</span>
+        <h2>Boss difficulty</h2>
+        <p>How early to take on fights, and which bosses to skip when there’s another option. The same for every Nightfarer.</p>
+      </div>
+      <div class="field">
+        <div class="field-head"><span class="eyebrow" id="riskLabel">All fights</span></div>
         <div class="seg" id="riskSeg" role="group" aria-labelledby="riskLabel"></div>
         <p class="sub-hint" id="riskHint"></p>
       </div>
+      <div class="field" id="bossMine"></div>
+      <div class="field">
+        <div class="field-head"><span class="eyebrow" id="bossLabel">Every boss</span><span class="hint" id="bossCount"></span></div>
+        <input class="search" type="search" id="bossSearch" aria-labelledby="bossLabel" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <div class="blist" id="bossList"></div>
+      </div>
+      <p class="sub-hint">The level is the lowest the planner fights a boss at. Red-marker bosses already count as tougher. The castle and Shifting Earth areas wait for day 2 unless you reach Lv 9 on day 1, and so do Bell Bearing Hunter and Ancestor Spirit unless you set them earlier. Avoid keeps a boss off the route unless the route would fall short of levels without it.</p>
     </div>
-    <div class="field">
-      <div class="field-head"><span class="eyebrow" id="relicLabel">Relic effects</span><span class="hint" id="relicCount"></span></div>
-      <div class="chips" id="relicChips"></div>
-      <input class="search" type="search" id="relicSearch" aria-labelledby="relicLabel" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-      <div class="results" id="relicResults"></div>
-    </div>
-  </div>
-  <div class="sheet-foot">
-    <span class="hint">Saved on this device</span>
-    <button class="btn primary" type="button" id="sheetDone">Done</button>
-  </div>
-</dialog>
+    <div class="panel-foot"><span class="hint foot-note"></span><button class="btn primary" type="button" data-act="paneldone">Done</button></div>
+  </section>
+</div>
 
 <script src="data.js"></script>
 <script src="relics.js"></script>
@@ -665,6 +736,19 @@ window.NRR = (() => {
   // What each Nightlord takes extra damage from, in the order of vocab.nl.
   const WEAK = [['holy'], ['poison'], ['fire'], ['lightning'], ['madness', 'holy'], ['lightning'], ['fire'], ['holy']];
   const LOOT = { blue: 6000, blueUp: 8000, purple: 14000 };   // two Blue+ armaments / plus an upgrade / Purple+ rewards, in rune terms
+  const OPEN = 30;        // seconds a trio spends killing the enemies where it lands, which is enough for Lv 2
+  const AVOID = 15000;    // what a fight on your Avoid list costs the plan in rune terms; its runes still count toward levels
+  // Where a boss turns up, as the Bosses tab words it, and the list it's grouped under there.
+  const PLACE = {
+    field: ['Field boss', 'Field bosses'], basement: ['Castle basement', 'Field bosses'], rooftop: ['Castle roof', 'Field bosses'],
+    evergaol: ['Evergaol', 'Evergaols'], camp: ['Encampment', 'Encampments'], ruins: ['Ruins', 'Ruins'],
+    fort: ['Fort', 'Forts and Great Churches'], gchurch: ['Great Church', 'Forts and Great Churches'], castle: ['Castle', 'Castle'],
+  };
+  const BOSS_GROUPS = ['Field bosses', 'Evergaols', 'Encampments', 'Ruins', 'Forts and Great Churches', 'Castle'];
+  const BOSS_NAMES = new Set([
+    ...Object.keys(FIELD), ...Object.keys(BASEMENT), ...Object.keys(CASTLE), ...Object.keys(GAOL), ...Object.values(LOC).flatMap(t => Object.keys(t)),
+    ...V.field, ...V.evergaol, ...Object.values(G.fixed).flat().map(f => f[0]),
+  ].filter(Boolean));
 
   function bossStats(v, table, red) {
     let [runes, effort] = (table && table[v]) || FIELD[v] || [red ? 40000 : 15000, red ? 'H' : 'M'];
@@ -683,7 +767,7 @@ window.NRR = (() => {
     const castle = V.castle[s[10]];
     if (castle) {
       const [runes, effort, lvl] = CASTLE[castle] || [20000, 'M', 6];
-      add({ slot: 'castle', kind: 'castle', x: G.castle[0], y: G.castle[1], title: `Castle: ${castle}`, where: 'Castle', runes, effort, lvl, dur: 70 + EFFORT[effort][1], loot: 8000 });
+      add({ slot: 'castle', kind: 'castle', boss: castle, x: G.castle[0], y: G.castle[1], title: `Castle: ${castle}`, where: 'Castle', runes, effort, lvl, dur: 70 + EFFORT[effort][1], loot: 8000 });
     }
     const KIND = { Fort: 'fort', 'Great Church': 'gchurch', Camp: 'camp', Ruins: 'ruins' };
     const OVER = { fort: 55, gchurch: 45, camp: 40, ruins: 50 }, EXTRA = { fort: 4000, gchurch: 3000, camp: 4000, ruins: 3000 };
@@ -692,7 +776,7 @@ window.NRR = (() => {
       const kind = KIND[t];
       const lvl = Math.max(EFFORT[effort][0] + (kind === 'camp' || kind === 'ruins' ? 1 : 0), seName ? 6 : 1);
       add({
-        slot, kind, x, y, where, title: `${t === 'Camp' ? 'Encampment' : t}: ${name}`, runes: r + EXTRA[kind], effort, lvl,
+        slot, kind, boss: name, x, y, where, title: `${t === 'Camp' ? 'Encampment' : t}: ${name}`, runes: r + EXTRA[kind], effort, lvl,
         dur: OVER[kind] + EFFORT[effort][1], aff: aff || '', weak: !!aff && weak.includes(aff), se: !!seName,
         loot: kind === 'camp' || kind === 'ruins' ? LOOT.blueUp : LOOT.blue, key: kind === 'fort' ? 0.7 : kind === 'gchurch' ? 0.4 : 0,
       });
@@ -749,9 +833,37 @@ window.NRR = (() => {
     return out;
   }
 
-  // The planner's input for a seed and loadout ({ nf, party: 1–3, risk: -1 bold / 0 / 1 safe, relics: [names] }).
+  // Every boss the planner can route to, with the places it turns up across the seeds and the levels it's taken at
+  // there before Bold, Safe and personal settings. Each level is [lvl, moved by Bold and Safe]. Built on first use.
+  let BOSSES = null;
+  function bossList() {
+    if (BOSSES) return BOSSES;
+    const by = new Map();
+    for (const s of NR.seeds) {
+      for (const n of nodes(s)) {
+        if (!n.boss) continue;
+        const [label, group] = n.kind === 'field' && n.se ? [V.se[s[2]], 'Field bosses'] : PLACE[n.kind];
+        let b = by.get(n.boss);
+        if (!b) by.set(n.boss, b = { name: n.boss, n: 0, at: new Map() });
+        b.n++;
+        let p = b.at.get(label);
+        if (!p) b.at.set(label, p = { label, group, n: 0, lv: new Map() });
+        p.n++;
+        const mh = n.effort === 'M' || n.effort === 'H';
+        p.lv.set(n.lvl + (mh ? '+' : ''), [n.lvl, mh]);
+      }
+    }
+    BOSSES = [...by.values()].map(b => ({
+      name: b.name, n: b.n,
+      places: [...b.at.values()].sort((x, y) => y.n - x.n).map(p => ({ label: p.label, group: p.group, n: p.n, lv: [...p.lv.values()] })),
+    })).sort((a, b) => a.name.localeCompare(b.name));
+    return BOSSES;
+  }
+
+  // The planner's input for a seed and loadout: { nf, party: 1–3, risk: -1 bold / 0 / 1 safe, relics: [names],
+  // bosses: { name: { lv: levels earlier (−) or later (+), avoid: true } } }.
   function prepare(s, lo) {
-    const relics = lo.relics || [], has = n => relics.includes(n);
+    const relics = lo.relics || [], has = n => relics.includes(n), mine = lo.bosses || {};
     const nf = lo.nf || '';
     const caster = { Recluse: 1.35, Duchess: 1.15, Revenant: 1.2 }[nf] || 1;   // how much a Rise's loot and FP matter
     const lvlOff = lo.risk || 0;
@@ -771,15 +883,21 @@ window.NRR = (() => {
       if (m.kind === 'ruins' && has(RELIC.ruin)) bonus += 2000;
       m.loot += bonus;
       if (m.effort === 'M' || m.effort === 'H') m.lvl = Math.max(1, m.lvl + lvlOff);   // Bold / Safe move the real fights only
-      // Guides leave the castle, Shifting Earth bosses and the slowest field bosses for day 2.
-      const late = LONG_FIGHTS.has(m.boss) || ['castle', 'basement', 'rooftop'].includes(m.kind) || (m.se && m.kind !== 'church');
+      // Your own boss settings: take a fight some levels earlier or later, or avoid it unless nothing else will do.
+      const pref = (m.boss && mine[m.boss]) || null, off = (pref && pref.lv) || 0;
+      if (off) { m.lvl = Math.min(15, Math.max(1, m.lvl + off)); m.mine = off; }
+      if (pref && pref.avoid) m.avoid = AVOID;
+      // Guides leave the castle, Shifting Earth bosses and the slowest field bosses for day 2. Setting one of those
+      // slow bosses earlier means you're happy to take it on day 1.
+      const late = (LONG_FIGHTS.has(m.boss) && off >= 0) || ['castle', 'basement', 'rooftop'].includes(m.kind) || (m.se && m.kind !== 'church');
       m.lvl1 = late ? Math.max(m.lvl, 9) : m.lvl;
       m.dur = Math.round(m.dur * pace);
       return m;
     });
     const input = {
-      nodes: meta.map(n => ({ x: n.x, y: n.y, dur: n.dur, lvl: n.lvl, lvl1: n.lvl1, runes: n.runes, loot: n.loot, flask: !!n.flask, key: n.key || 0, needKey: !!n.needKey, shop: !!n.shop, runeUp: n.runeUp || 0 })),
+      nodes: meta.map(n => ({ x: n.x, y: n.y, dur: n.dur, lvl: n.lvl, lvl1: n.lvl1, runes: n.runes, loot: n.loot, flask: !!n.flask, key: n.key || 0, needKey: !!n.needKey, shop: !!n.shop, runeUp: n.runeUp || 0, avoid: n.avoid || 0 })),
       start: G.spawn[V.spawn[s[3]]] || [768, 768],
+      open: { t: Math.round(OPEN * pace), lvl: 2 },   // day 1 opens with the enemies around the spawn, up to Lv 2
       circles: [G.circle[V.circle[s[8]]] || [768, 768], G.circle[V.circle[s[9]]] || [768, 768]],
       keys: has(RELIC.key) ? [1] : [],
       runeMul: (has(RELIC.runesUp) ? 1.035 : 1) * (has(RELIC.runesDown) ? 0.9 : 1),
@@ -859,7 +977,8 @@ window.NRR = (() => {
             let keys = st.keys, p = 1, buy = 0;
             if (n.needKey) { p = keys[0]; keys = keys.slice(1); }
             const gain = n.runes * st.mul * p;
-            let value = gain + n.loot * p + (n.flask ? flaskV : 0), net = st.net + gain;
+            // A boss on your Avoid list is worth only the levels its runes bring.
+            let value = n.avoid ? -n.avoid : gain + n.loot * p + (n.flask ? flaskV : 0), net = st.net + gain;
             if (n.key) keys = keys.concat([n.key]).sort((a, b) => b - a).slice(0, 2);
             if (n.shop && keys.length < 2 && net >= inp.keyCost && gaols.some(g => !st.seen[g] && dl[g] > finish + 30)) {
               keys = [1].concat(keys).slice(0, 2); value -= inp.keyCost; net -= inp.keyCost; buy = 1;
@@ -878,7 +997,9 @@ window.NRR = (() => {
       }
       return top.map(st => ({ st, end: Math.round(st.t + dist([st.x, st.y], c) / SPEED) }));
     }
-    const fresh = { t: 0, x: inp.start[0], y: inp.start[1], seen: N.map(() => 0), h1: 0, h2: 0, net: 0, keys: inp.keys.slice(), mul: inp.runeMul, value: 0, path: [] };
+    // Day 1 starts once the enemies around the spawn are cleared, at the level that brings.
+    const open = inp.open || { t: 0, lvl: 1 };
+    const fresh = { t: open.t, x: inp.start[0], y: inp.start[1], seen: N.map(() => 0), h1: 0, h2: 0, net: CUM[open.lvl - 1], keys: inp.keys.slice(), mul: inp.runeMul, value: 0, path: [] };
     let best = null;
     for (const d1 of runDay(1, fresh)) {
       const c1 = inp.circles[0], s1 = d1.st;
@@ -888,11 +1009,11 @@ window.NRR = (() => {
       if (!best || total > best.total) best = { total, d1, d2, start2 };
     }
     const day = (d, startLvl) => ({ stops: d.st.path, end: d.end, startLvl, lvl: level(d.st.net), net: Math.round(d.st.net), value: Math.round(d.st.value), keys: d.st.keys.length });
-    return { days: [day(best.d1, 1), day(best.d2, level(best.start2.net))], afterNight1: level(best.start2.net) };
+    return { days: [day(best.d1, 1), day(best.d2, level(best.start2.net))], open, afterNight1: level(best.start2.net) };
   }
 
   const plan = (s, lo) => solve(prepare(s, lo).input);
-  return { NIGHTFARERS, RELIC, RELIC_NOTE, ROUTE_EFFECTS, WEAK, nodes, prepare, solve, plan };
+  return { NIGHTFARERS, RELIC, RELIC_NOTE, ROUTE_EFFECTS, WEAK, BOSS_NAMES, BOSS_GROUPS, nodes, bossList, prepare, solve, plan };
 })();
 </script>
 <script>
@@ -1306,7 +1427,7 @@ window.NRR = (() => {
   // ---------- full-screen map (phones, once the seed is known) ----------
   let full = false;
   function setFull(on) {
-    on = !!on && narrow.matches && cur.phase === 'result';
+    on = !!on && narrow.matches && cur.phase === 'result' && tab === 'seed';
     if (on === full) return;
     full = on;
     stage.classList.toggle('full', on);
@@ -1460,7 +1581,7 @@ window.NRR = (() => {
           <li><span><b>Spawn point</b>: tap where you landed.</span></li>
           <li><span><b>One or two icons</b> the finder asks you to check on your map.</span></li>
         </ol>
-        ${R ? '<p>Set your Nightfarer and relics above as well, and once the seed is found the finder can plan your route for days 1 and 2.</p>' : ''}`;
+        ${R ? '<p>To get a route for days 1 and 2 as well, set your Nightfarer and relics on the <b>Loadout</b> tab, and any bosses you’re good or bad at on the <b>Bosses</b> tab. They’re remembered for every run.</p>' : ''}`;
     } else if (d.phase === 'spawn') {
       const sp = validSpawns(d.cands);
       h = `<div class="count"><b>${d.cands.length}</b> possible seeds · ${esc(nlName)} · ${esc(SE[S.se].long)}</div>
@@ -1537,7 +1658,7 @@ window.NRR = (() => {
       showTip({ label: p.label, sub: p.sub }, [p.x, p.y]);
     } else if (ds.stop !== undefined) goStop(+ds.stop);
     else if (ds.day) { routeDay = +ds.day; routeShow = true; renderRoute(); drawRoute(); }
-    else if (ds.act === 'loadout') openSheet(false);
+    else if (ds.tabGo) setTab(ds.tabGo);
     else if (ds.act === 'plan') startPlan();
     else if (ds.act === 'routemap') showRouteOnMap();
     else if (ds.act === 'full') setFull(true);
@@ -1552,7 +1673,7 @@ window.NRR = (() => {
     if (b) { const g = L.spawn.querySelector(`.spawn[data-spawn="${b.dataset.spawn}"]`); if (g) g.classList.add('hot'); }
   });
 
-  // ---------- route planner: the loadout sheet, planning, and the route on the map ----------
+  // ---------- route planner: the Loadout and Bosses tabs, planning, and the route on the map ----------
   const R = window.NRR, RELICS = window.NR_RELICS || { groups: [], list: [] };
   const PARTY = ['Solo', 'Duo', 'Trio'], RISK = ['Bold', 'Balanced', 'Safe'];
   const RISK_HINT = ['Takes on tough fights a level earlier than usual.', 'Takes each fight at the level most players manage it.', 'Waits a level longer before tough fights.'];
@@ -1562,9 +1683,13 @@ window.NRR = (() => {
   const clock = t => { t = Math.max(0, Math.round(t)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
   const runesTxt = n => Math.round(n).toLocaleString('en-US');
 
-  // The loadout stays the same from run to run until it's changed here. Relics are kept per Nightfarer.
+  const MAXOFF = 4;   // how many levels earlier or later a boss can be set
+  const listTxt = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+
+  // The loadout stays the same from run to run until it's changed. Relics are kept per Nightfarer; boss settings
+  // are about the player, so every Nightfarer shares them.
   function readLoadout() {
-    const out = { nf: null, party: 3, risk: 0, relics: {} };
+    const out = { nf: null, party: 3, risk: 0, relics: {}, bosses: {} };
     let o = null;
     try { o = JSON.parse(store.get('nrsf.loadout') || 'null'); } catch (e) { o = null; }
     if (!o || typeof o !== 'object') return out;
@@ -1574,38 +1699,142 @@ window.NRR = (() => {
     if (o.relics && typeof o.relics === 'object') {
       for (const k of NF_NAMES) if (Array.isArray(o.relics[k])) out.relics[k] = [...new Set(o.relics[k].filter(knownRelic))];
     }
+    if (R && o.bosses && typeof o.bosses === 'object') {
+      for (const [k, v] of Object.entries(o.bosses)) {
+        if (!R.BOSS_NAMES.has(k) || !v || typeof v !== 'object') continue;
+        const p = bossPref(Number.isInteger(v.lv) ? v.lv : 0, v.avoid === true);
+        if (p) out.bosses[k] = p;
+      }
+    }
     return out;
   }
+  // A boss setting as it's stored, or null once it's back to the default.
+  function bossPref(lv, avoid) {
+    lv = clamp(lv, -MAXOFF, MAXOFF);
+    if (!lv && !avoid) return null;
+    return avoid ? (lv ? { lv, avoid: true } : { avoid: true }) : { lv };
+  }
   const lo = readLoadout();
-  const saveLoadout = () => { store.set('nrsf.loadout', JSON.stringify(lo)); renderLoNow(); };
   const myRelics = () => (lo.nf && lo.relics[lo.nf]) || [];
   const routeRelics = () => (R ? myRelics().filter(n => R.ROUTE_EFFECTS.has(n)) : []);
-  const loKey = () => JSON.stringify([lo.nf, lo.party, lo.risk, routeRelics().sort()]);
+  const bossNames = () => Object.keys(lo.bosses).sort((a, b) => a.localeCompare(b));
+  const loKey = () => JSON.stringify([lo.nf, lo.party, lo.risk, routeRelics().sort(), bossNames().map(n => [n, lo.bosses[n]])]);
   function loSummary() {
-    const n = myRelics().length;
-    return `${lo.nf} · ${PARTY[lo.party - 1]} · ${RISK[lo.risk + 1]} · ${n ? `${n} relic effect${n === 1 ? '' : 's'}` : 'no relics'}`;
+    const n = myRelics().length, b = bossNames().length;
+    return [lo.nf, PARTY[lo.party - 1], RISK[lo.risk + 1], n ? `${n} relic effect${n === 1 ? '' : 's'}` : 'no relics',
+      b ? `${b} boss setting${b === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+  }
+  function saveLoadout() {
+    store.set('nrsf.loadout', JSON.stringify(lo));
+    syncChrome();
   }
 
-  // loadout sheet
-  const sheet = $('sheet'), nfGrid = $('nfGrid'), partySeg = $('partySeg'), riskSeg = $('riskSeg'), sheetDone = $('sheetDone');
+  // ---------- tabs: the finder, the loadout and boss difficulty ----------
+  const app = $('app'), tabsEl = $('tabs'), loPanel = $('loadoutPanel'), bossPanel = $('bossPanel');
+  const TABS = ['seed', 'loadout', 'bosses'];
+  let tab = 'seed';
+  const tabY = {};   // phones: how far down the page each tab was left
+  tabsEl.hidden = !R;
+  function setTab(t) {
+    if (!R || !TABS.includes(t)) t = 'seed';
+    if (t === tab) return;
+    if (narrow.matches) tabY[tab] = window.scrollY;
+    tab = t;
+    app.dataset.tab = t;
+    for (const b of tabsEl.querySelectorAll('[role="tab"]')) {
+      const on = b.dataset.tab === t;
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+    loPanel.hidden = t !== 'loadout';
+    bossPanel.hidden = t !== 'bosses';
+    hideTip();
+    if (t === 'loadout') renderLoadout();
+    else if (t === 'bosses') renderBosses();
+    else renderRoute();
+    syncChrome();
+    if (narrow.matches) {
+      // Each tab keeps its place on the page; one opened for the first time starts just under the tab bar.
+      const bar = $('bar'), below = bar.offsetTop + bar.offsetHeight;
+      window.scrollTo(0, t in tabY ? tabY[t] : Math.min(window.scrollY, below));
+    }
+  }
+  tabsEl.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+  tabsEl.addEventListener('keydown', e => {
+    const i = TABS.indexOf(tab), j = { ArrowRight: (i + 1) % 3, ArrowLeft: (i + 2) % 3, Home: 0, End: 2 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setTab(TABS[j]);
+    $('tab-' + TABS[j]).focus();
+  });
+  // The tab labels and the panels' footer follow the seed, the loadout and the route.
+  function syncChrome() {
+    if (!R) return;
+    $('tabSeedSub').textContent = cur.phase === 'result' ? pad3(cur.seed[0]) : cur.phase === 'nl' ? 'Start here' : cur.phase === 'none' ? 'No match' : `${cur.cands.length} left`;
+    $('tabLoSub').textContent = lo.nf || 'Not set';
+    const nb = bossNames().length;
+    $('tabBossSub').textContent = nb ? `${nb} set` : RISK[lo.risk + 1];
+    const s = cur.phase === 'result' ? cur.seed : null, r = s && routes.get(s[0]), plan = footPlans(), id = s ? `Seed ${pad3(s[0])}` : '';
+    const note = !s ? 'Saved on this device'
+      : !lo.nf ? `${id} · pick a Nightfarer to plan it`
+      : planning && planning.seed === s[0] ? `${id} · planning…`
+      : !r ? `${id} · not planned yet`
+      : plan ? `${id} · route out of date` : `${id} · route up to date`;
+    for (const p of [loPanel, bossPanel]) {
+      p.querySelector('.foot-note').textContent = note;
+      p.querySelector('[data-act="paneldone"]').textContent = plan ? 'Plan route' : 'Done';
+    }
+  }
+  // The footer button plans the seed's route when there's a seed, a Nightfarer and no up-to-date plan for them.
+  function footPlans() {
+    if (!R || cur.phase !== 'result' || !lo.nf) return false;
+    const r = routes.get(cur.seed[0]);
+    return !(planning && planning.seed === cur.seed[0]) && (!r || r.key !== loKey());
+  }
+  function panelDone() {
+    const plan = footPlans();
+    setTab('seed');
+    if (!plan) return;
+    revealRoute = true;
+    startPlan();
+    showRouteBox();
+  }
+  // Bring the route section into view: once while it plans, and again when the plan arrives and the page is long
+  // enough to scroll it to the top.
+  let revealRoute = false;
+  function showRouteBox() {
+    const box = $('routeBox');
+    if (box && tab === 'seed') box.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+  }
+  for (const p of [loPanel, bossPanel]) p.querySelector('[data-act="paneldone"]').addEventListener('click', panelDone);
+  // Keep a tapped row still on screen when something above it grows or shrinks (a relic chip, a boss joining
+  // the list at the top of the tab).
+  function keepPlace(el, fn) {
+    const y0 = el.getBoundingClientRect().top;
+    fn();
+    if (!el.isConnected) return;
+    const dy = el.getBoundingClientRect().top - y0, box = narrow.matches ? null : el.closest('.panel');
+    if (!dy) return;
+    if (box) box.scrollTop += dy; else window.scrollBy(0, dy);
+  }
+
+  // ---------- the Loadout tab ----------
+  const nfGrid = $('nfGrid'), partySeg = $('partySeg'), riskSeg = $('riskSeg');
   const relicSearch = $('relicSearch'), relicResults = $('relicResults'), relicChips = $('relicChips');
-  let sheetPlan = false;   // opened by the Plan button: the sheet's main button plans the route
   if (R) {
     nfGrid.innerHTML = R.NIGHTFARERS.map(([n, role]) => `<button class="nl" type="button" data-nf="${esc(n)}" aria-pressed="false"><b>${esc(n)}</b><span>${esc(role)}</span></button>`).join('');
     partySeg.innerHTML = PARTY.map((p, i) => `<button type="button" data-party="${i + 1}" aria-pressed="false">${p}</button>`).join('');
     riskSeg.innerHTML = RISK.map((p, i) => `<button type="button" data-risk="${i - 1}" aria-pressed="false">${p}</button>`).join('');
   }
-  function renderSheet() {
+  function renderLoadout() {
     for (const b of nfGrid.children) b.setAttribute('aria-pressed', String(b.dataset.nf === lo.nf));
     for (const b of partySeg.children) b.setAttribute('aria-pressed', String(+b.dataset.party === lo.party));
-    for (const b of riskSeg.children) b.setAttribute('aria-pressed', String(+b.dataset.risk === lo.risk));
-    $('riskHint').textContent = RISK_HINT[lo.risk + 1];
+    $('nfHint').textContent = lo.nf ? 'Each keeps its own relics' : 'Pick one to plan routes';
     relicSearch.disabled = !lo.nf;
     relicSearch.placeholder = !lo.nf ? 'Pick your Nightfarer first' : RELICS.list.length ? `Search ${RELICS.list.length} relic effects` : 'Search relic effects';
     renderChips();
     renderResults();
-    sheetDone.textContent = sheetPlan ? 'Plan route' : 'Done';
-    sheetDone.disabled = sheetPlan && !lo.nf;
   }
   function renderChips() {
     const mine = myRelics();
@@ -1642,53 +1871,114 @@ window.NRR = (() => {
     renderChips();
     for (const b of relicResults.querySelectorAll('[data-rel]')) if (b.dataset.rel === name) b.setAttribute('aria-pressed', String(on));
   }
-  function openSheet(plan) {
-    if (!R) return;
-    sheetPlan = !!plan;
-    relicSearch.value = '';
-    renderSheet();
-    hideTip();
-    document.documentElement.classList.add('sheetopen');
-    sheet.returnValue = '';
-    if (typeof sheet.showModal === 'function') { try { sheet.showModal(); } catch (e) { sheet.setAttribute('open', ''); } }
-    else sheet.setAttribute('open', '');
-    sheet.querySelector('.sheet-body').scrollTop = 0;
-  }
-  function closeSheet(v) {
-    if (typeof sheet.close === 'function') sheet.close(v);
-    else { sheet.removeAttribute('open'); afterSheet(v); }
-  }
-  function afterSheet(v) {
-    document.documentElement.classList.remove('sheetopen');
-    const plan = v === 'plan' && sheetPlan;
-    sheetPlan = false;
-    if (cur.phase === 'result') renderRoute();
-    if (plan) startPlan();
-  }
-  // The Nightfarer row under the map pickers: open the loadout any time, before or after the seed is found.
-  const loField = $('loField'), loNow = $('loNow');
-  function renderLoNow() {
-    loField.hidden = !R;
-    if (!R) return;
-    const n = myRelics().length, rel = n ? `${n} relic effect${n === 1 ? '' : 's'}` : 'no relics';
-    loNow.classList.toggle('unset', !lo.nf);
-    loNow.innerHTML = lo.nf
-      ? `<b>${esc(lo.nf)}</b><span>${PARTY[lo.party - 1]} · ${RISK[lo.risk + 1]} · ${rel}</span><em>Change</em>`
-      : '<b>Not chosen yet</b><em>Choose</em>';
-    loNow.setAttribute('aria-label', lo.nf ? `Nightfarer: ${lo.nf}, ${PARTY[lo.party - 1]}, ${RISK[lo.risk + 1]}, ${rel}. Change Nightfarer and relics` : 'Choose your Nightfarer and relics');
-  }
-  loNow.addEventListener('click', () => openSheet(false));
-  renderLoNow();
-  nfGrid.addEventListener('click', e => { const b = e.target.closest('[data-nf]'); if (b) { lo.nf = b.dataset.nf; saveLoadout(); renderSheet(); } });
-  partySeg.addEventListener('click', e => { const b = e.target.closest('[data-party]'); if (b) { lo.party = +b.dataset.party; saveLoadout(); renderSheet(); } });
-  riskSeg.addEventListener('click', e => { const b = e.target.closest('[data-risk]'); if (b) { lo.risk = +b.dataset.risk; saveLoadout(); renderSheet(); } });
+  nfGrid.addEventListener('click', e => { const b = e.target.closest('[data-nf]'); if (b) { lo.nf = b.dataset.nf; saveLoadout(); renderLoadout(); } });
+  partySeg.addEventListener('click', e => { const b = e.target.closest('[data-party]'); if (b) { lo.party = +b.dataset.party; saveLoadout(); renderLoadout(); } });
   relicSearch.addEventListener('input', renderResults);
-  relicResults.addEventListener('click', e => { const b = e.target.closest('[data-rel]'); if (b) toggleRelic(b.dataset.rel); });
+  relicResults.addEventListener('click', e => { const b = e.target.closest('[data-rel]'); if (b) keepPlace(b, () => toggleRelic(b.dataset.rel)); });
   relicChips.addEventListener('click', e => { const b = e.target.closest('[data-unrel]'); if (b) toggleRelic(b.dataset.unrel, false); });
-  $('sheetClose').addEventListener('click', () => closeSheet(''));
-  sheetDone.addEventListener('click', () => closeSheet(sheetPlan ? 'plan' : ''));
-  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(''); });   // a tap on the backdrop
-  sheet.addEventListener('close', () => afterSheet(sheet.returnValue));
+
+  // ---------- the Bosses tab ----------
+  const bossSearch = $('bossSearch'), bossBox = $('bossList'), bossMine = $('bossMine');
+  let BL = null;   // the planner's boss list, built the first time the tab opens
+  const bossBy = new Map();
+  // A boss's level at one kind of place, with the Bold/Safe choice and a personal offset: "7", or "6–7" when it varies.
+  const lvRaw = (p, off) => p.lv.map(([l, mh]) => l + (mh ? lo.risk : 0) + off);
+  const lvAt = (p, off) => {
+    const v = lvRaw(p, off).map(l => clamp(l, 1, 15)), a = Math.min(...v), z = Math.max(...v);
+    return a === z ? String(a) : `${a}–${z}`;
+  };
+  function bossRow(b, group) {
+    const n = esc(b.name);
+    return `<div class="boss" data-boss="${n}"${group ? ` data-group="${esc(group)}"` : ''}>
+      <b class="bn">${n}</b>
+      <button class="avoid" type="button" data-avoid aria-pressed="false" aria-label="Avoid ${n}">Avoid</button>
+      <small class="bw"></small>
+      <span class="step" role="group" aria-label="Level to fight ${n} at"><button type="button" data-lv="-1" aria-label="Fight ${n} a level earlier">−</button><output></output><button type="button" data-lv="1" aria-label="Fight ${n} a level later">+</button></span>
+    </div>`;
+  }
+  // In a group's list the stepper shows the level at that kind of place; elsewhere, where the boss turns up most.
+  function fillRow(row) {
+    const b = bossBy.get(row.dataset.boss);
+    if (!b) return;
+    const p = lo.bosses[b.name] || {}, off = p.lv || 0, g = row.dataset.group;
+    const main = (g && b.places.find(x => x.group === g)) || b.places[0];
+    row.classList.toggle('changed', !!off);
+    row.classList.toggle('avoided', !!p.avoid);
+    row.querySelector('[data-avoid]').setAttribute('aria-pressed', String(!!p.avoid));
+    row.querySelector('output').textContent = `Lv ${lvAt(main, off)}`;
+    row.querySelector('[data-lv="-1"]').disabled = off <= -MAXOFF || Math.max(...lvRaw(main, off)) <= 1;
+    row.querySelector('[data-lv="1"]').disabled = off >= MAXOFF || Math.min(...lvRaw(main, off)) >= 15;
+    row.querySelector('.bw').innerHTML = [esc(main.label) + (off ? ` · <em>usually Lv&nbsp;${lvAt(main, 0)}</em>` : ''),
+      ...b.places.filter(x => x !== main).map(x => `${esc(x.label)} Lv&nbsp;${lvAt(x, off)}`)].join(' · ');
+  }
+  const fillAll = () => { for (const row of bossPanel.querySelectorAll('.boss')) fillRow(row); };
+  function renderMine() {
+    const names = bossNames().filter(n => bossBy.has(n));
+    bossMine.innerHTML = `<div class="field-head"><span class="eyebrow">Your bosses</span>${names.length ? '<button class="linkbtn" type="button" data-act="resetbosses">Reset all</button>' : ''}</div>` +
+      (names.length ? names.map(n => bossRow(bossBy.get(n))).join('')
+        : '<p class="sub-hint">None yet. Find a boss below to fight it earlier or later than usual, or to avoid it.</p>');
+    for (const row of bossMine.querySelectorAll('.boss')) fillRow(row);
+  }
+  function renderBossList() {
+    const q = bossSearch.value.trim().toLowerCase();
+    if (q) {
+      const words = q.split(/\s+/), hits = BL.filter(b => words.every(w => b.name.toLowerCase().includes(w)));
+      bossBox.innerHTML = hits.length ? hits.map(b => bossRow(b)).join('') : `<p class="more">No boss matches “${esc(bossSearch.value.trim())}”.</p>`;
+    } else {
+      const open = new Set([...bossBox.querySelectorAll('details[open]')].map(d => d.dataset.group));
+      bossBox.innerHTML = R.BOSS_GROUPS.map(g => {
+        const list = BL.filter(b => b.places.some(p => p.group === g));
+        return list.length ? `<details class="bgroup" data-group="${esc(g)}"${open.has(g) ? ' open' : ''}><summary>${esc(g)}<small>${list.length}</small></summary>${list.map(b => bossRow(b, g)).join('')}</details>` : '';
+      }).join('');
+    }
+    for (const row of bossBox.querySelectorAll('.boss')) fillRow(row);
+  }
+  function renderRisk() {
+    for (const b of riskSeg.children) b.setAttribute('aria-pressed', String(+b.dataset.risk === lo.risk));
+    $('riskHint').textContent = RISK_HINT[lo.risk + 1];
+  }
+  function renderBosses() {
+    if (!R) return;
+    if (!BL) { BL = R.bossList(); for (const b of BL) bossBy.set(b.name, b); }
+    renderRisk();
+    $('bossCount').textContent = `${BL.length} bosses`;
+    bossSearch.placeholder = `Search ${BL.length} bosses`;
+    renderMine();
+    renderBossList();
+  }
+  function setBoss(name, fn) {
+    const had = name in lo.bosses, was = lo.bosses[name] || {}, next = { lv: was.lv || 0, avoid: !!was.avoid };
+    fn(next);
+    const p = bossPref(next.lv, next.avoid);
+    if (p) lo.bosses[name] = p; else delete lo.bosses[name];
+    saveLoadout();
+    for (const row of bossPanel.querySelectorAll('.boss')) if (row.dataset.boss === name) fillRow(row);
+    if (had !== !!p) renderMine();   // it joined or left "Your bosses"
+  }
+  let resetArmed = 0;
+  bossPanel.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const row = b.closest('.boss');
+    if (row && b.hasAttribute('data-avoid')) keepPlace(row, () => setBoss(row.dataset.boss, p => { p.avoid = !p.avoid; }));
+    else if (row && b.dataset.lv) keepPlace(row, () => setBoss(row.dataset.boss, p => { p.lv += +b.dataset.lv; }));
+    else if (b.dataset.risk !== undefined) { lo.risk = +b.dataset.risk; saveLoadout(); renderRisk(); fillAll(); }
+    else if (b.dataset.act === 'resetbosses') {
+      if (Date.now() - resetArmed > 4000) {   // two taps, so a stray one doesn't wipe the list
+        resetArmed = Date.now();
+        b.textContent = 'Tap again to reset';
+        b.classList.add('reset-wait');
+        setTimeout(() => { if (b.isConnected) { b.textContent = 'Reset all'; b.classList.remove('reset-wait'); } }, 4000);
+        return;
+      }
+      resetArmed = 0;
+      lo.bosses = {};
+      saveLoadout();
+      renderMine();
+      fillAll();
+    }
+  });
+  bossSearch.addEventListener('input', renderBossList);
 
   // Planning runs in a Web Worker built from NRR.solve, so a slow phone keeps scrolling; it falls back to
   // the main thread where workers aren't allowed.
@@ -1727,21 +2017,26 @@ window.NRR = (() => {
   }
   function startPlan() {
     if (!R || cur.phase !== 'result') return;
-    if (!lo.nf) { openSheet(true); return; }
+    if (!lo.nf) { setTab('loadout'); return; }
     const s = cur.seed;
     if (planning && planning.seed === s[0]) return;
     const relics = myRelics().slice(), key = loKey(), summary = loSummary(), id = ++reqSeq;
     let prep;
-    try { prep = R.prepare(s, { nf: lo.nf, party: lo.party, risk: lo.risk, relics }); } catch (err) { routeErr = s[0]; renderRoute(); return; }
+    try { prep = R.prepare(s, { nf: lo.nf, party: lo.party, risk: lo.risk, relics, bosses: { ...lo.bosses } }); } catch (err) { routeErr = s[0]; renderRoute(); return; }
     planning = { seed: s[0], id };
     routeErr = null;
     renderRoute();
+    syncChrome();
     const done = ok => {
+      const reveal = revealRoute;
+      revealRoute = false;
       if (planning && planning.id === id) planning = null;
+      syncChrome();
       if (cur.phase !== 'result' || cur.seed[0] !== s[0]) return;
       if (ok) { routeDay = 1; routeShow = true; }
       renderRoute();
       drawRoute();
+      if (reveal) showRouteBox();
     };
     solveAsync(prep.input).then(res => {
       routes.set(s[0], { key, summary, relics, res, meta: prep.meta, input: prep.input });
@@ -1770,6 +2065,8 @@ window.NRR = (() => {
     if (n.red) out.push('red marker: the stronger version');
     const tag = relicTag(n.kind, r.relics);
     if (tag) out.push(`<em>${tag}</em> from your relic`);
+    if (n.mine) out.push(`<em>your boss setting</em>: ${Math.abs(n.mine)} level${Math.abs(n.mine) === 1 ? '' : 's'} ${n.mine < 0 ? 'earlier' : 'later'} than usual`);
+    if (n.avoid) out.push('<em>on your Avoid list</em>, kept because the route falls short of levels without it');
     return out.join(' · ');
   }
   function routeNotes(r, s) {
@@ -1795,6 +2092,9 @@ window.NRR = (() => {
     if (has(RL.runesUp) || has(RL.runesDown)) out.push(`<b>Rune relics</b>: ${[has(RL.runesUp) && '+3.5%', has(RL.runesDown) && '−10%'].filter(Boolean).join(' and ')} runes, counted in the levels above.`);
     if (has(RL.disc) || has(RL.disc2)) out.push(`<b>Shop discount</b>: a Stonesword Key costs ${runesTxt(r.input.keyCost)} runes at a Township.`);
     if (all.some(x => x.n.needKey && x.st.p < 0.99)) out.push('Fort and Great Church chests and caravan camps often drop Stonesword Keys, but not always. Skip an evergaol that needs one if you haven’t found a key.');
+    const fought = new Set(all.map(x => x.st.j));
+    const skipped = [...new Set(r.meta.filter(n => n.avoid && !fought.has(n.id)).map(n => n.boss))];
+    if (skipped.length) out.push(`<b>Avoid list</b>: the route skips ${esc(listTxt(skipped))} on this map.`);
     const other = r.relics.length - r.relics.filter(n => R.ROUTE_EFFECTS.has(n)).length;
     if (other) out.push(`${other} other relic effect${other === 1 ? '' : 's'} in your loadout ${other === 1 ? 'doesn’t' : 'don’t'} change the route.`);
     return out;
@@ -1803,7 +2103,7 @@ window.NRR = (() => {
     const box = $('routeBox');
     if (!box || !R || cur.phase !== 'result') return;
     const s = cur.seed, r = routes.get(s[0]), busy = !!planning && planning.seed === s[0];
-    let h = `<div class="route-top"><span class="eyebrow">Route for days 1 and 2</span><button class="linkbtn" type="button" data-act="loadout">Edit loadout</button></div>`;
+    let h = `<div class="route-top"><span class="eyebrow">Route for days 1 and 2</span><span class="links"><button class="linkbtn" type="button" data-tab-go="loadout">Loadout</button><button class="linkbtn" type="button" data-tab-go="bosses">Bosses</button></span></div>`;
     if (!r) {
       h += `<div class="lo-line">${lo.nf ? `Loadout: <b>${esc(loSummary())}</b>` : 'Set your Nightfarer and relics first. They’re remembered for every run.'}</div>
         <p>Picks the camps, bosses and buildings worth clearing and the order to clear them in. Tough fights wait until you’ve levelled for them, and each day ends inside the night circle before it closes.</p>
@@ -1821,7 +2121,7 @@ window.NRR = (() => {
       `<button type="button" role="tab" data-day="${i + 1}" aria-selected="${routeDay === i + 1}">Day ${i + 1}<small>${x.stops.length} stops · Lv ${x.startLvl} → ${x.lvl}</small></button>`).join('')}</div>`;
     const nb = V.boss[s[routeDay === 1 ? 5 : 6]], nc = V.circle[s[routeDay === 1 ? 8 : 9]];
     const rows = [routeDay === 1
-      ? `<li class="cap"><div><span class="no" aria-hidden="true"></span><span class="what"><b>Land at ${esc(V.spawn[s[3]])}</b><small>Lv 1${r.input.keys.length ? ' · Stonesword Key in hand' : ''}</small></span><time>0:00</time></div></li>`
+      ? `<li class="cap"><div><span class="no" aria-hidden="true"></span><span class="what"><b>Land at ${esc(V.spawn[s[3]])}</b><small>Kill the enemies around you first: Lv 1 → ${r.res.open.lvl} by ${clock(r.res.open.t)}${r.input.keys.length ? ' · Stonesword Key in hand' : ''}</small></span><time>0:00</time></div></li>`
       : `<li class="cap"><div><span class="no" aria-hidden="true"></span><span class="what"><b>Set out from the Night 1 circle</b><small>Lv ${d.startLvl} after ${esc(V.boss[s[5]])}</small></span><time>0:00</time></div></li>`];
     d.stops.forEach((st, i) => {
       const n = meta[st.j];
@@ -1954,6 +2254,7 @@ window.NRR = (() => {
     if (now === null) setFull(false);
     else if (now !== before) setFull(true);
     syncFullUi();
+    syncChrome();
     if (d.phase !== lastPhase) lowerEl.scrollTop = 0;
     lastPhase = d.phase;
     // Bring a new question's answer buttons into view on short screens.
@@ -1975,11 +2276,12 @@ window.NRR = (() => {
   }
   window.addEventListener('hashchange', () => {
     const before = JSON.stringify(S);
-    if (readHash() && JSON.stringify(S) !== before) { hist.push(before); render(); }
+    if (readHash() && JSON.stringify(S) !== before) { hist.push(before); setTab('seed'); render(); }
   });
 
-  undoBtn.addEventListener('click', undo);
-  $('newBtn').addEventListener('click', newRun);
+  // Undo and New run act on the finder, so they bring its tab back first.
+  undoBtn.addEventListener('click', () => { setTab('seed'); undo(); });
+  $('newBtn').addEventListener('click', () => { setTab('seed'); newRun(); });
   $('zIn').addEventListener('click', () => zoomCenter(1.5));
   $('zOut').addEventListener('click', () => zoomCenter(1 / 1.5));
   $('zFit').addEventListener('click', fitView);
@@ -1996,7 +2298,7 @@ window.NRR = (() => {
   namesBtn.addEventListener('click', toggleLabels);
 
   document.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || sheet.open) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || tab !== 'seed') return;   // the finder's keys only work on its own tab
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;

@@ -2,7 +2,7 @@
 
 A single-page tool that identifies which Elden Ring Nightreign map seed you are on. It covers the base game only: 8 Nightlords × 40 patterns, seeds 000–319. You pick your Nightlord, the Shifting Earth and your spawn point, then answer at most one or two icon questions. The page then shows the full map for that seed.
 
-Once the seed is known, the page can also plan a route for Day 1 and Day 2 from your Nightfarer and relics (see [Route planner](#route-planner)).
+Once the seed is known, the page can also plan a route for Day 1 and Day 2 from your Nightfarer, relics and how you handle each boss (see [Route planner](#route-planner)).
 
 Map data, map images and seed numbering come from [thefifthmatt's Nightreign maps](https://thefifthmatt.github.io/nightreign/).
 
@@ -33,13 +33,20 @@ The script prints how many questions each seed needs and lists any failures. Exp
 
 ## Route planner
 
-The seed's result card has a **Route for days 1 and 2** section. Your loadout is the Nightfarer, team size (Solo, Duo or Trio), how bold to be with fights, and the effects on your relics. Change it any time, before or after the seed is found, from the **Nightfarer and relics** row under the Shifting Earth picker, or with **Edit loadout** in the route section. The page saves it in the browser and uses it for every run until you change it. Relics are saved per Nightfarer, so switching Nightfarer brings back that Nightfarer's relics. Planning only starts when you press **Plan day 1 and day 2**.
+The page has three tabs: **Seed** (the finder and the route), **Loadout** and **Bosses**. On desktop they share the column beside the map; on phones each tab has the page to itself and the tab bar stays at the top.
+
+- **Loadout**: your Nightfarer, team size (Solo, Duo or Trio) and the effects on your relics. Relics are saved per Nightfarer, so switching Nightfarer brings back that Nightfarer's relics.
+- **Bosses**: how bold to be with fights overall (Bold, Balanced or Safe), plus your own setting for any of the 70 bosses the planner routes to. Each boss shows the level the planner fights it at; − and + move that a level earlier or later (up to 4), and **Avoid** keeps it off the route unless the route would fall short of levels without it. These settings are about you as a player, so every Nightfarer shares them.
+
+Both tabs are saved in the browser and used for every run until you change them. When a seed is found, their footer button plans its route (or plans it again after a change). Otherwise planning only starts when you press **Plan day 1 and day 2** on the seed's result card.
 
 The plan lists each day's stops in order, with the in-game time you arrive and your level. The route is drawn on the map, and a Day 1 / Day 2 toggle sits under the seed number. Tap a stop to jump to it on the map.
 
 What the planner takes into account:
 
-- **Difficulty.** Each fight has an effort rating and a minimum level. Fights against red-marker bosses are rated a step harder. The castle, the Shifting Earth area, Bell Bearing Hunter and Ancestor Spirit wait for day 2 unless you reach Lv 9 on day 1. **Bold** takes medium and hard fights a level earlier, and **Safe** waits a level longer.
+- **Travel time.** Each leg costs the straight-line distance between two places at a running pace that allows for detours (crossing the whole map takes a little over 3 minutes), plus a few seconds per stop and the time to clear each place. The walk from the last stop into the night circle counts too. Cliffs, water and spirit springs aren't modelled.
+- **The opening.** Day 1 starts by killing the enemies around your landing spot until you reach Lv 2, which takes about 30 seconds for a trio and a little longer for a smaller team.
+- **Difficulty.** Each fight has an effort rating and a minimum level. Fights against red-marker bosses are rated a step harder. The castle, the Shifting Earth area, Bell Bearing Hunter and Ancestor Spirit wait for day 2 unless you reach Lv 9 on day 1 (or, for those two bosses, unless you set them earlier on the Bosses tab). **Bold** takes medium and hard fights a level earlier, and **Safe** waits a level longer. Your per-boss settings apply on top.
 - **The Night's Tide.** A stop has to finish before the Tide reaches it, and each day has to end inside the night circle by 14:00.
 - **Levels.** Runes count toward levels using the game's level costs. A day that ends below Lv 7 (Night 1) or Lv 12 (Night 2) is marked down for each level short.
 - **Stonesword Keys.** Evergaols need a key. The planner counts the starting-key relic, the chance of a key from Fort and Great Church chests and from caravan camps, and the key a Township merchant sells. You can hold at most two.
@@ -62,7 +69,7 @@ Sources:
 node tools/test_route.js
 ```
 
-The script plans all 320 seeds for three loadouts. It checks that no place is visited twice, arrival times match the travel model, every fight meets its level requirement, every evergaol has a key, and each day reaches its circle by 14:00. It prints the average stops per day, the levels at each night and the planning time. It takes about a minute and a half.
+The script plans all 320 seeds for four loadouts, one of them with personal boss settings. It checks that day 1 opens by clearing the spawn to Lv 2, no place is visited twice, arrival times match the travel model, every fight meets its level requirement, every evergaol has a key, and each day reaches its circle by 14:00. It prints the average stops per day, the levels at each night, the planning time and how often a boss marked Avoid was still fought. It takes about two minutes.
 
 ### Updating the relic list
 
