@@ -88,6 +88,16 @@ a { color: var(--gold); text-underline-offset: 3px; }
 .nl:hover { background: var(--slate-hi); }
 .nl[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-wash); }
 .nl[aria-pressed="true"] b { color: var(--gold); }
+.nl.unknown b { color: var(--rune); }
+.don {
+  appearance: none; cursor: pointer; border: 1px solid var(--rim); background: var(--slate); border-radius: 999px;
+  padding: 5px 11px 5px 9px; display: inline-flex; align-items: center; gap: 7px;
+  font: 600 13.5px/1 var(--cond); letter-spacing: .03em; color: var(--fog);
+}
+.don::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; }
+.don:hover { background: var(--slate-hi); color: var(--ash); }
+.don[aria-pressed="true"] { border-color: rgba(142, 166, 255, .6); background: rgba(142, 166, 255, .13); color: #c9d4ff; }
+.don[aria-pressed="true"]::before { background: var(--rune); border-color: var(--rune); }
 .nl-now {
   display: none; width: 100%; appearance: none; cursor: pointer; text-align: left;
   border: 1px solid var(--gold); background: var(--gold-wash); border-radius: 8px;
@@ -96,7 +106,7 @@ a { color: var(--gold); text-underline-offset: 3px; }
 .nl-now b { font: 700 17px/1 var(--cond); color: var(--gold); }
 .nl-now span { font: 500 14px/1 var(--cond); color: var(--fog); }
 .nl-now em { margin-left: auto; font: 600 14px/1 var(--cond); font-style: normal; text-decoration: underline; text-underline-offset: 3px; }
-.se-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.se-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
 .se {
   appearance: none; cursor: pointer; border: 1px solid var(--rim); background: var(--slate); border-radius: 8px;
   padding: 5px 5px 6px; display: grid; gap: 5px; justify-items: center; align-content: start;
@@ -107,10 +117,17 @@ a { color: var(--gold); text-underline-offset: 3px; }
 .se[data-se="2"] i { background-image: url("maps/thumb-crater.webp"); }
 .se[data-se="3"] i { background-image: url("maps/thumb-rotted-woods.webp"); }
 .se[data-se="4"] i { background-image: url("maps/thumb-noklateo.webp"); }
+.se[data-se="5"] i { background-image: url("maps/thumb-great-hollow.webp"); }
 .se span { font: 600 13px/1.1 var(--cond); text-align: center; color: var(--fog); }
 .se:hover { background: var(--slate-hi); }
 .se[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-wash); }
 .se[aria-pressed="true"] span { color: var(--gold); }
+@media (max-width: 560px) {   /* six maps don't fit one row on a phone: two rows of three */
+  .se-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .se { grid-template-columns: 38px minmax(0, 1fr); align-items: center; justify-items: start; padding: 5px 6px 5px 5px; gap: 6px; }
+  .se span { text-align: left; }
+}
+@media (max-width: 370px) { .se span { font-size: 12px; } }
 
 /* map stage */
 .stage {
@@ -168,7 +185,10 @@ a { color: var(--gold); text-underline-offset: 3px; }
 #map .poi { cursor: pointer; }
 #map .poi.dim { opacity: .78; }
 #map .poi.answered image { filter: drop-shadow(0 0 6px rgba(220, 183, 109, .9)); }
+#map image.ic-cart { filter: drop-shadow(0 0 3px rgba(240, 232, 205, .95)); }   /* the pale glow carts have in-game */
 #map .dotcamp { fill: #efe4c4; stroke: #1a140b; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+#map .diamond { fill: #e0533d; stroke: #1c0c07; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+#map .hitarea { fill: transparent; }
 #map .nring .glow { fill: rgba(142, 166, 255, .16); stroke: rgba(142, 166, 255, .35); stroke-width: 10; vector-effect: non-scaling-stroke; }
 #map .nring .line { fill: none; stroke: var(--rune); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 #map .nring.n2 .line { stroke-dasharray: 7 5; }
@@ -213,6 +233,14 @@ a { color: var(--gold); text-underline-offset: 3px; }
 }
 .chip:hover, .chip.hot { border-color: var(--gold); color: var(--gold); }
 .chip.seed { font-weight: 600; letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+.ties { display: grid; gap: 6px; }
+.tie {
+  appearance: none; cursor: pointer; text-align: left; border: 1px solid var(--rim); background: var(--night);
+  border-radius: 10px; padding: 9px 12px; display: grid; gap: 3px;
+}
+.tie:hover { border-color: var(--gold); }
+.tie b { font: 600 15.5px/1.1 var(--cond); letter-spacing: .05em; font-variant-numeric: tabular-nums; }
+.tie span { font: 500 14px/1.3 var(--cond); color: var(--fog); }
 .answers { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 8px; }
 .answers.n2 { --n: 2; }
 .answers.n4 { --n: 4; gap: 6px; }
@@ -226,6 +254,7 @@ a { color: var(--gold); text-underline-offset: 3px; }
 .ans img { width: 56px; height: 56px; object-fit: contain; }
 .ans .noicon { width: 56px; height: 56px; display: grid; place-items: center; }
 .ans .noicon::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #efe4c4; box-shadow: 0 0 0 2px #1a140b; }
+.ans .noicon.empty::before { width: 30px; height: 30px; background: none; box-shadow: none; border: 2px dashed var(--fog); }
 .ans span { font: 600 16px/1.1 var(--cond); text-align: center; }
 .ans small { display: block; font: 500 12.5px/1 var(--cond); color: var(--fog); margin-top: 2px; }
 .ans kbd { position: absolute; top: 6px; left: 8px; font: 600 12px/1 var(--cond); color: var(--fog); }
@@ -499,7 +528,7 @@ details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 
 
   <section class="pickers" aria-label="Run setup">
     <div class="field nl" id="nlField">
-      <div class="field-head"><span class="eyebrow" id="nlLabel">Nightlord</span></div>
+      <div class="field-head"><span class="eyebrow" id="nlLabel">Nightlord</span><button class="don" id="donBtn" type="button" aria-pressed="false" title="Depth of Night adds the base-game Nightlords’ Depth of Night seeds and an Unknown Nightlord">Depth of Night</button></div>
       <button class="nl-now" id="nlNow" type="button" aria-label="Change Nightlord"></button>
       <div class="nl-grid" id="nlGrid" role="group" aria-labelledby="nlLabel"></div>
     </div>
@@ -509,7 +538,7 @@ details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 
     </div>
   </section>
 
-  <section class="stage" id="stage" aria-label="Map of Limveld">
+  <section class="stage" id="stage" aria-label="Map">
     <svg id="map" viewBox="0 0 1536 1536" xmlns="http://www.w3.org/2000/svg">
       <image id="baseMap" x="0" y="0" width="1536" height="1536" href="maps/default.webp"></image>
       <g id="lRings"></g>
@@ -538,7 +567,7 @@ details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 
     <section class="card" id="card" aria-live="polite"></section>
 
     <footer class="foot">
-      <p>Base game only: 8 Nightlords, 320 seeds. DLC Nightlords and the Great Hollow aren’t covered. Seed numbers and layouts come from <a href="https://thefifthmatt.github.io/nightreign/" target="_blank" rel="noopener">thefifthmatt’s Nightreign map patterns</a>.</p>
+      <p>All 520 seeds: the 10 Nightlords on Limveld and the Great Hollow, Depth of Night included. Seed numbers and layouts come from <a href="https://thefifthmatt.github.io/nightreign/" target="_blank" rel="noopener">thefifthmatt’s Nightreign map patterns</a>; the DLC seeds were read from its map images.</p>
       <p>Map art: game textures via <a href="https://github.com/RandomAlicia/nightreign-mapgen" target="_blank" rel="noopener">nightreign-mapgen</a>. Fan-made, not affiliated with FromSoftware or Bandai Namco.</p>
       <p class="keys">Keys: 1–4 answer · 0 not sure · Z undo · N new run · L names · + − zoom</p>
     </footer>
@@ -602,30 +631,49 @@ window.NRF = (() => {
   const NR = window.NR;
   if (!NR) return null;
   const V = NR.vocab;
-  const MAJ = ['Fort', 'Great Church', 'Ruins', 'Camp'];
+  const GH = V.se.indexOf('Great Hollow');
+  const MAJ = ['Fort', 'Great Church', 'Ruins', 'Camp', 'Village', 'Marsh'];
   const MIN = ['Church', "Sorcerer's Rise", 'Township', 'Small Camp'];
+  const SPOT = ['Church', "Sorcerer's Rise", 'Nothing'], CART = ['Cart', 'Nothing'];
+  // Great Hollow columns, after Limveld's: the four sites that hold a church, a Sorcerer's Rise or nothing; a
+  // bitmask of the twelve spots where a cart can stand; the 24 boss spots; the night bosses listed at the west and
+  // east keeps (3 each); a bitmask of red-marker boss spots; where the day 2 circle closes (1 west, 2 east); and the
+  // night an extra boss joins when no event brings it (Depth of Night).
+  const GHC = { spot: 69, carts: 73, field: 74, keeps: 98, elite: 104, day2: 105, extra: 106 };
+  const SPOT0 = GHC.spot, CARTS = GHC.carts;
+  // The base-game Nightlords' DLC patterns (1000–1079) only turn up in Depth of Night.
+  const donOnly = s => s[0] >= 1000 && s[0] < 1080;
   const split2 = v => { const i = v.indexOf(' - '); return i < 0 ? [v, ''] : [v.slice(0, i), v.slice(i + 3)]; };
-  // The icon type the in-game map shows at a base slot, or null when that slot can't be asked about.
+  // The icon type the in-game map shows at a slot, or null when that slot can't be asked about.
   function answerOf(s, kind, j) {
     if (kind === 'major') {
       const t = split2(V.major[s[j]])[0];
       return t === '' || t === 'Map Event' ? null : t;
     }
+    if (kind === 'spot') {
+      const t = split2(V.minor[s[j]] || '')[0];
+      return t === '' ? 'Nothing' : t.endsWith("Sorcerer's Rise") ? "Sorcerer's Rise" : t;
+    }
+    if (kind === 'cart') return (s[CARTS] >> j) & 1 ? 'Cart' : 'Nothing';
     const t = split2(V.minor[s[j]])[0];
     if (t === '') return null;
     return t === "Difficult Sorcerer's Rise" ? "Sorcerer's Rise" : t;
   }
+  // st: { nl: index or -1 when the Nightlord is hidden, se, don: Depth of Night, spawn, answers }.
   function filter(st) {
     if (st.nl === null || st.nl === undefined) return [];
-    let c = NR.seeds.filter(s => s[1] === st.nl && s[2] === st.se);
+    let c = NR.seeds.filter(s => (st.nl < 0 || s[1] === st.nl) && s[2] === st.se && (st.don || !donOnly(s)));
     if (st.spawn > 0) c = c.filter(s => s[3] === st.spawn);
     for (const a of st.answers || []) c = c.filter(s => answerOf(s, a.kind, a.j) === a.value);
     return c;
   }
-  // Best single question: the base slot whose icon splits the candidates most evenly. Major bases first.
+  // Best single question: the slot whose icon splits the candidates most evenly. On Limveld, major bases come
+  // first; on the Great Hollow, the four church sites and then the cart spots.
   function bestQuestion(c, st) {
     const skipped = (st && st.skipped) || [], asked = (st && st.answers) || [];
-    const tiers = [['major', 11, 26, MAJ], ['minor', 27, 37, MIN]];
+    const tiers = st && st.se === GH && GH >= 0
+      ? [['spot', SPOT0, SPOT0 + 3, SPOT], ['cart', 0, 11, CART]]
+      : [['major', 11, 26, MAJ], ['minor', 27, 37, MIN]];
     for (const [kind, j0, j1, order] of tiers) {
       let best = null;
       for (let j = j0; j <= j1; j++) {
@@ -649,7 +697,7 @@ window.NRF = (() => {
     }
     return null;
   }
-  return { split2, answerOf, filter, bestQuestion };
+  return { split2, answerOf, filter, bestQuestion, donOnly, GH, GHC, SPOT0 };
 })();
 </script>
 <script>
@@ -705,6 +753,15 @@ window.NRR = (() => {
       'Erdtree Burial Watchdogs': [10400, 'M'], Perfumer: [4000, 'E', 'poison'], Runebear: [10800, 'H', 'sleep'],
       'Sanguine Noble': [6400, 'E', 'blood loss'], Wormface: [10800, 'M', 'death blight'],
     },
+    // The DLC's Villages and Marshes: no published numbers yet, so these are estimates in line with Ruins and Encampments.
+    Village: {
+      'Ancestral Follower Warriors': [9600, 'M'], 'Blackflame Monks': [8400, 'M'], 'Chief Bloodfiend': [9600, 'M'], 'Death Knight': [14400, 'H'],
+      'Divine Bird Warrior': [12000, 'M'], 'Grave Warden Duelists': [8000, 'E'], Omen: [8000, 'M'], Omenkillers: [8800, 'M'],
+    },
+    Marsh: {
+      'Cleanrot Knight': [10800, 'M'], 'Cuckoo Knights': [8800, 'E'], 'Frost Crayfish': [7200, 'E'], 'Kindred of Rot': [7200, 'E'],
+      Nomads: [6400, 'E'], 'Sanguine Nobles': [6400, 'E'], 'Spider Scorpion': [8000, 'M'],
+    },
   };
   // Field bosses: [runes, effort]. Shifting Earth bosses and a few eip.gg doesn't list are estimates.
   const FIELD = {
@@ -734,7 +791,8 @@ window.NRR = (() => {
   };
   const LONG_FIGHTS = new Set(['Ancestor Spirit', 'Bell Bearing Hunter']);   // slow fights guides say to leave off day 1
   // What each Nightlord takes extra damage from, in the order of vocab.nl.
-  const WEAK = [['holy'], ['poison'], ['fire'], ['lightning'], ['madness', 'holy'], ['lightning'], ['fire'], ['holy']];
+  // Harmonia's and Straghess's weaknesses aren't known yet.
+  const WEAK = [['holy'], ['poison'], ['fire'], ['lightning'], ['madness', 'holy'], ['lightning'], ['fire'], ['holy'], [], []];
   const LOOT = { blue: 6000, blueUp: 8000, purple: 14000 };   // two Blue+ armaments / plus an upgrade / Purple+ rewards, in rune terms
   const OPEN = 30;        // seconds a trio spends killing the enemies where it lands, which is enough for Lv 2
   const AVOID = 15000;    // what a fight on your Avoid list costs the plan in rune terms; its runes still count toward levels
@@ -742,9 +800,10 @@ window.NRR = (() => {
   const PLACE = {
     field: ['Field boss', 'Field bosses'], basement: ['Castle basement', 'Field bosses'], rooftop: ['Castle roof', 'Field bosses'],
     evergaol: ['Evergaol', 'Evergaols'], camp: ['Encampment', 'Encampments'], ruins: ['Ruins', 'Ruins'],
+    village: ['Village', 'Villages and Marshes'], marsh: ['Marsh', 'Villages and Marshes'],
     fort: ['Fort', 'Forts and Great Churches'], gchurch: ['Great Church', 'Forts and Great Churches'], castle: ['Castle', 'Castle'],
   };
-  const BOSS_GROUPS = ['Field bosses', 'Evergaols', 'Encampments', 'Ruins', 'Forts and Great Churches', 'Castle'];
+  const BOSS_GROUPS = ['Field bosses', 'Evergaols', 'Encampments', 'Ruins', 'Villages and Marshes', 'Forts and Great Churches', 'Castle'];
   const BOSS_NAMES = new Set([
     ...Object.keys(FIELD), ...Object.keys(BASEMENT), ...Object.keys(CASTLE), ...Object.keys(GAOL), ...Object.values(LOC).flatMap(t => Object.keys(t)),
     ...V.field, ...V.evergaol, ...Object.values(G.fixed).flat().map(f => f[0]),
@@ -762,6 +821,7 @@ window.NRR = (() => {
 
   // Every place on a seed's map the planner can route through. `slot` matches the map's place markers.
   function nodes(s) {
+    if (s[2] === F.GH) return [];   // the planner only knows Limveld
     const out = [], se = V.se[s[2]], weak = WEAK[s[1]] || [];
     const add = n => { n.id = out.length; out.push(n); };
     const castle = V.castle[s[10]];
@@ -769,16 +829,18 @@ window.NRR = (() => {
       const [runes, effort, lvl] = CASTLE[castle] || [20000, 'M', 6];
       add({ slot: 'castle', kind: 'castle', boss: castle, x: G.castle[0], y: G.castle[1], title: `Castle: ${castle}`, where: 'Castle', runes, effort, lvl, dur: 70 + EFFORT[effort][1], loot: 8000 });
     }
-    const KIND = { Fort: 'fort', 'Great Church': 'gchurch', Camp: 'camp', Ruins: 'ruins' };
-    const OVER = { fort: 55, gchurch: 45, camp: 40, ruins: 50 }, EXTRA = { fort: 4000, gchurch: 3000, camp: 4000, ruins: 3000 };
+    const KIND = { Fort: 'fort', 'Great Church': 'gchurch', Camp: 'camp', Ruins: 'ruins', Village: 'village', Marsh: 'marsh' };
+    const OVER = { fort: 55, gchurch: 45, camp: 40, ruins: 50, village: 50, marsh: 45 };
+    const EXTRA = { fort: 4000, gchurch: 3000, camp: 4000, ruins: 3000, village: 3000, marsh: 3000 };
+    const BIG = new Set(['camp', 'ruins', 'village', 'marsh']);   // a crowd as well as the boss: a level more, better loot
     const base = (t, name, slot, x, y, where, seName) => {
       const [r, effort, aff] = LOC[t][name] || [6000, 'M'];
       const kind = KIND[t];
-      const lvl = Math.max(EFFORT[effort][0] + (kind === 'camp' || kind === 'ruins' ? 1 : 0), seName ? 6 : 1);
+      const lvl = Math.max(EFFORT[effort][0] + (BIG.has(kind) ? 1 : 0), seName ? 6 : 1);
       add({
         slot, kind, boss: name, x, y, where, title: `${t === 'Camp' ? 'Encampment' : t}: ${name}`, runes: r + EXTRA[kind], effort, lvl,
         dur: OVER[kind] + EFFORT[effort][1], aff: aff || '', weak: !!aff && weak.includes(aff), se: !!seName,
-        loot: kind === 'camp' || kind === 'ruins' ? LOOT.blueUp : LOOT.blue, key: kind === 'fort' ? 0.7 : kind === 'gchurch' ? 0.4 : 0,
+        loot: BIG.has(kind) ? LOOT.blueUp : LOOT.blue, key: kind === 'fort' ? 0.7 : kind === 'gchurch' ? 0.4 : 0,
       });
     };
     G.major.forEach(([where, x, y], i) => {
@@ -793,7 +855,7 @@ window.NRR = (() => {
       const [t, name] = F.split2(v);
       const b = { slot: 'minor' + j, x, y, where, effort: 'T', lvl: 1 };
       if (t === 'Church') add({ ...b, kind: 'church', title: name === 'Rats' ? 'Church (rats)' : 'Church', runes: name === 'Rats' ? 2500 : 1200, dur: name === 'Rats' ? 35 : 20, loot: 0, flask: true });
-      else if (t === 'Small Camp') add({ ...b, kind: 'smallcamp', title: `Small camp: ${name}`, runes: 2500, dur: 30, loot: 1500, key: /Caravans/.test(name) ? 0.5 : 0 });
+      else if (t === 'Small Camp') add({ ...b, kind: 'smallcamp', title: name === 'Unmarked' ? 'Small camp' : `Small camp: ${name}`, runes: 2500, dur: 30, loot: 1500, key: /Caravans/.test(name) ? 0.5 : 0 });
       else if (t === 'Township') add({ ...b, kind: 'township', title: 'Township', runes: 2000, dur: 45, loot: 3000, shop: true, lvl: 2 });
       else if (t.endsWith("Sorcerer's Rise")) {
         const hard = t.startsWith('Difficult');
@@ -1027,21 +1089,29 @@ window.NRR = (() => {
   }
   const V = NR.vocab, G = NR.geo, SEEDS = NR.seeds;
   const BY_ID = new Map(SEEDS.map(s => [s[0], s]));
-  const NL_EPI = ['Tricephalos', 'Gaping Jaw', 'Sentient Pest', 'Augur', 'Equilibrious Beast', 'Darkdrift Knight', 'Fissure in the Fog', 'Night Aspect'];
+  const NL_EPI = ['Tricephalos', 'Gaping Jaw', 'Sentient Pest', 'Augur', 'Equilibrious Beast', 'Darkdrift Knight', 'Fissure in the Fog', 'Night Aspect', 'Balancers', 'Dreglord'];
+  const NL_BASE = 8;   // Nightlords before this index are the base game's; their DLC patterns need Depth of Night
   const SE = [
     { name: 'None', long: 'No Shifting Earth', file: 'default', hint: 'Standard Limveld' },
     { name: 'Mountaintop', long: 'Mountaintop', file: 'mountaintop', hint: 'Snowy mountaintop in the northwest' },
     { name: 'Crater', long: 'Crater', file: 'crater', hint: 'Volcanic crater in the north' },
     { name: 'Rotted Woods', long: 'Rotted Woods', file: 'rotted-woods', hint: 'Scarlet rot woods in the southeast' },
     { name: 'Noklateo', long: 'Noklateo', file: 'noklateo', hint: 'Noklateo, the Shrouded City, in the southwest' },
+    { name: 'Great Hollow', long: 'The Great Hollow', file: 'great-hollow', hint: 'The Great Hollow, the DLC map' },
   ];
+  const GH = F.GH, isGH = s => s[2] === GH;
+  const lordName = i => i < 0 ? 'Unknown Nightlord' : V.nl[i];
   const ICON_WH = {
     blessing: [128, 128], 'boss-elite': [128, 107], boss: [120, 110], camp: [128, 87], castle: [128, 128],
     church: [95, 128], event: [128, 128], evergaol: [128, 128], fort: [128, 97], 'great-church': [128, 109],
     merchant: [85, 105], 'rise-difficult': [69, 128], rise: [58, 128], ruins: [128, 96], township: [128, 58],
+    village: [88, 46], marsh: [70, 63], cart: [63, 27],
   };
-  const TYPE_ICON = { Fort: 'fort', 'Great Church': 'great-church', Ruins: 'ruins', Camp: 'camp', Church: 'church', "Sorcerer's Rise": 'rise', Township: 'township' };
-  const CAT_ORDER = ['Castle', 'Forts', 'Great Churches', 'Ruins', 'Camps', 'Event sites', 'Churches', "Sorcerer's Rises", 'Townships', 'Small camps', 'Evergaols', 'Field bosses', 'Shifting Earth', 'Other'];
+  const TYPE_ICON = {
+    Fort: 'fort', 'Great Church': 'great-church', Ruins: 'ruins', Camp: 'camp', Village: 'village', Marsh: 'marsh',
+    Church: 'church', "Sorcerer's Rise": 'rise', Township: 'township', Cart: 'cart',
+  };
+  const CAT_ORDER = ['Castle', 'Forts', 'Great Churches', 'Ruins', 'Camps', 'Villages', 'Marshes', 'Event sites', 'Churches', "Sorcerer's Rises", 'Townships', 'Small camps', 'Carts', 'Evergaols', 'Field bosses', 'Keeps', 'Shifting Earth', 'Other'];
   const LABEL_K = 0.36, MAX_ZOOM = 6;
 
   const $ = id => document.getElementById(id);
@@ -1071,14 +1141,20 @@ window.NRR = (() => {
   };
 
   // ---------- state ----------
-  let S = { nl: null, se: 0, spawn: null, answers: [], skipped: [], pick: null };
+  // nl is a Nightlord index, or -1 when Depth of Night hides the Nightlord. don: Depth of Night.
+  let S = { nl: null, se: 0, don: store.get('nrsf.don') === 'on', spawn: null, answers: [], skipped: [], pick: null };
   const hist = [];
   let cur = { phase: 'nl', cands: [] };
   let nlOpen = false;
   let labelsOn = store.get('nrsf.labels') !== 'off';
   let poiEls = [];
-  const savedNl = parseInt(store.get('nrsf.nl'), 10);
-  if (savedNl >= 0 && savedNl < V.nl.length) S.nl = savedNl;
+  function savedNl() {
+    const i = parseInt(store.get('nrsf.nl'), 10);
+    return i >= 0 && i < V.nl.length ? i : null;
+  }
+  S.nl = savedNl();
+  // The spawn points each map uses, for the markers shown before a Nightlord is picked.
+  const SPAWNS_ON = SE.map((x, i) => [...new Set(SEEDS.filter(s => s[2] === i).map(s => s[3]))].filter(k => k > 0));
 
   function commit(fn) {
     hist.push(JSON.stringify(S));
@@ -1092,20 +1168,33 @@ window.NRR = (() => {
     nlOpen = false;
     render();
   }
-  function isFresh() { return S.se === 0 && S.spawn === null && S.pick === null && !S.answers.length && !S.skipped.length; }
+  // A hidden Nightlord lasts one run: a new run goes back to the last one picked.
+  function isFresh() { return S.se === 0 && S.spawn === null && S.pick === null && !S.answers.length && !S.skipped.length && S.nl !== -1; }
   function newRun() {
-    if (!isFresh()) commit(s => { s.se = 0; s.spawn = null; s.answers = []; s.skipped = []; s.pick = null; });
+    if (!isFresh()) commit(s => { s.se = 0; s.spawn = null; s.answers = []; s.skipped = []; s.pick = null; if (s.nl === -1) s.nl = savedNl(); });
     fitView();
   }
   function spawnStillValid(st) {
-    return st.spawn > 0 && F.filter({ nl: st.nl, se: st.se, spawn: st.spawn, answers: [] }).length > 0;
+    return st.spawn > 0 && F.filter({ nl: st.nl, se: st.se, don: st.don, spawn: st.spawn, answers: [] }).length > 0;
+  }
+  // Base-game Nightlords only reach the Great Hollow in Depth of Night, so picking both turns it on.
+  const needsDon = s => s.se === GH && s.nl !== null && s.nl >= 0 && s.nl < NL_BASE;
+  function setDon(on) {
+    store.set('nrsf.don', on ? 'on' : 'off');
+    commit(s => {
+      s.don = on; s.answers = []; s.skipped = []; s.pick = null;
+      if (!on && s.nl === -1) s.nl = savedNl();
+      if (!on && needsDon(s)) s.se = 0;
+      if (!spawnStillValid(s)) s.spawn = s.spawn === -1 ? -1 : null;
+    });
   }
   function chooseNl(i) {
-    store.set('nrsf.nl', String(i));
+    if (i >= 0) store.set('nrsf.nl', String(i));
     nlOpen = false;
     if (S.nl === i) { render(); return; }
     commit(s => {
       s.nl = i; s.answers = []; s.skipped = []; s.pick = null;
+      if (needsDon(s) && !s.don) { s.don = true; store.set('nrsf.don', 'on'); }
       if (!spawnStillValid(s)) s.spawn = s.spawn === -1 ? -1 : null;
     });
   }
@@ -1113,6 +1202,7 @@ window.NRR = (() => {
     if (S.se === i) return;
     commit(s => {
       s.se = i; s.answers = []; s.skipped = []; s.pick = null;
+      if (needsDon(s) && !s.don) { s.don = true; store.set('nrsf.don', 'on'); }
       if (!spawnStillValid(s)) s.spawn = s.spawn === -1 ? -1 : null;
     });
   }
@@ -1132,9 +1222,10 @@ window.NRR = (() => {
   function derive() {
     if (S.nl === null) return { phase: 'nl', cands: [] };
     if (S.pick !== null && BY_ID.has(S.pick)) return { phase: 'result', seed: BY_ID.get(S.pick), cands: F.filter(S), picked: true };
-    if (S.spawn === null) return { phase: 'spawn', cands: F.filter({ nl: S.nl, se: S.se, spawn: 0, answers: [] }) };
+    if (S.spawn === null) return { phase: 'spawn', cands: F.filter({ ...S, spawn: 0, answers: [] }) };
     const c = F.filter(S);
-    if (!c.length) return { phase: 'none', cands: c };
+    // Out of Depth of Night, say so when its patterns would have matched.
+    if (!c.length) return { phase: 'none', cands: c, donWould: !S.don && F.filter({ ...S, don: true }).length > 0 };
     if (c.length === 1) return { phase: 'result', seed: c[0], cands: c };
     const q = F.bestQuestion(c, S);
     return q ? { phase: 'question', q, cands: c } : { phase: 'stuck', cands: c };
@@ -1142,7 +1233,9 @@ window.NRR = (() => {
   function validSpawns(c) {
     return [...new Set(c.map(s => s[3]))].filter(i => i > 0).sort((a, b) => V.spawn[a].localeCompare(V.spawn[b]));
   }
-  function slotPos(kind, j) { return kind === 'major' ? G.major[j - 11] : G.minor[j - 27]; }
+  function slotPos(kind, j) {
+    return kind === 'major' ? G.major[j - 11] : kind === 'spot' ? G.gh.spots[j - F.SPOT0] : kind === 'cart' ? G.gh.carts[j] : G.minor[j - 27];
+  }
 
   // ---------- what a seed puts on the map ----------
   function eventText(s) {
@@ -1153,7 +1246,46 @@ window.NRR = (() => {
     if (m[2] === 'Extra Night Boss' && V.boss[s[7]]) return { short: m[2], long: `Extra night boss on day ${m[1]}: ${V.boss[s[7]]}` };
     return { short: m[2], long: `${m[2]}, day ${m[1]}` };
   }
+  // A Great Hollow night that a second boss joins with no event behind it (Depth of Night): 1, 2 or 0.
+  const extraNight = s => (isGH(s) && !V.event[s[4]] && V.boss[s[7]] && s[F.GHC.extra]) || 0;
+  const nightBoss = (s, n) => V.boss[s[n === 1 ? 5 : 6]] + (extraNight(s) === n ? ` and ${V.boss[s[7]]}` : '');
+  // What the Great Hollow puts on the map: its fixed buildings, the four church sites, carts, the 24 boss spots,
+  // the night bosses listed at the two keeps, and the keep where the day 2 circle closes.
+  function ghPois(s) {
+    const P = [], g = G.gh, C = F.GHC;
+    const CAT = { Fort: 'Forts', 'Great Church': 'Great Churches', Ruins: 'Ruins', Church: 'Churches' };
+    const home = new Map(g.fixed.map(([name, kind]) => [name, CAT[kind]]));
+    g.fixed.forEach(([name, kind, x, y], i) => {
+      P.push({ slot: 'ghx' + i, x, y, icon: TYPE_ICON[kind], sc: kind === 'Church' ? .95 : 1.15, label: name, quiet: true, nolist: true, sub: kind === 'Church' ? 'Church · always here' : `${kind} · always here`, kind, where: name, cat: CAT[kind], vis: kind });
+    });
+    g.spots.forEach(([where, x, y], i) => {
+      const j = C.spot + i, v = V.minor[s[j]];
+      if (!v) return;
+      const [t, name] = F.split2(v);
+      const base = { slot: 'spot' + j, q: 1, x, y, where };
+      if (t === 'Church') P.push({ ...base, icon: 'church', sc: .95, label: 'Church', sub: `Church · ${where}`, kind: 'Church', cat: 'Churches', vis: t });
+      else P.push({ ...base, icon: 'rise', sc: 1, label: name, sub: `Sorcerer's Rise · ${where}`, kind: "Sorcerer's Rise", cat: "Sorcerer's Rises", vis: 'rise' });
+    });
+    g.carts.forEach(([where, x, y], i) => {
+      if ((s[C.carts] >> i) & 1) P.push({ slot: 'cart' + i, q: 1, x, y, icon: 'cart', sc: 1.1, label: 'Cart', quiet: true, sub: `Cart · ${where}`, kind: 'Cart', where, cat: 'Carts', vis: 'cart' });
+    });
+    g.field.forEach(([where, x, y, anchor], i) => {
+      const v = V.field[s[C.field + i]];
+      if (!v) return;
+      const red = (s[C.elite] >> i) & 1;
+      P.push({ slot: 'ghf' + i, q: 1, x, y, icon: red ? 'boss-elite' : 'boss', sc: .8, label: v, anchor, sub: where + (red ? ' · red marker' : ''), kind: red ? 'Boss (red marker)' : 'Boss', where, cat: home.get(where) || 'Field bosses', vis: red ? 'elite' : 'boss' });
+    });
+    g.keeps.forEach(([where, x, y], i) => {
+      const names = [0, 1, 2].map(k => V.boss[s[C.keeps + 3 * i + k]]).filter(Boolean);
+      if (names.length) P.push({ slot: 'keep' + i, x, y, icon: null, textOnly: true, label: names.join(', '), multi: true, anchor: 'mid', sub: `${where} · night bosses listed here`, kind: 'Keep', where, cat: 'Keeps', vis: 'keep' });
+    });
+    const d2 = g.day2[s[C.day2] - 1];
+    if (d2) P.push({ slot: 'day2', x: d2[1], y: d2[2], icon: null, diamond: true, sc: 1, label: 'Day 2 circle', sub: `The day 2 circle closes at the ${d2[0]}`, kind: 'Day 2 circle', where: d2[0], cat: 'Other', vis: 'day2' });
+    return P;
+  }
   function buildPois(s) {
+    // The Great Hollow's map is drawn at a larger scale than Limveld's, so its icons are drawn larger to match.
+    if (isGH(s)) return ghPois(s).concat(markerPois(s)).map(p => ({ ...p, sc: (p.sc || 1) * 1.25 }));
     const P = [];
     const se = V.se[s[2]];
     const elite = k => (s[68] >> k) & 1;
@@ -1173,7 +1305,7 @@ window.NRR = (() => {
         P.push({ slot: 'major' + j, q: 1, x, y, icon: 'event', sc: 1, label: ev, sub: `Event site · ${where}`, kind: 'Event site', where, cat: 'Event sites', vis: 'event' });
         return;
       }
-      const cat = t === 'Great Church' ? 'Great Churches' : t === 'Ruins' ? 'Ruins' : t + 's';
+      const cat = t === 'Great Church' ? 'Great Churches' : t === 'Ruins' ? 'Ruins' : t === 'Marsh' ? 'Marshes' : t + 's';
       P.push({ slot: 'major' + j, q: 1, x, y, icon: TYPE_ICON[t], sc: 1.15, label: name, sub: `${t} · ${where}`, kind: t, where, cat, vis: t });
     });
     G.minor.forEach(([where, x, y], i) => {
@@ -1181,7 +1313,7 @@ window.NRR = (() => {
       if (!v) return;
       const [t, name] = F.split2(v);
       const base = { slot: 'minor' + j, q: 1, x, y, where };
-      if (t === 'Small Camp') P.push({ ...base, icon: null, dot: true, sc: 1, label: name, sub: `Small camp · ${where}`, kind: 'Small camp', cat: 'Small camps', vis: t });
+      if (t === 'Small Camp') P.push({ ...base, icon: null, dot: true, sc: 1, label: name === 'Unmarked' ? 'Small camp' : name, sub: `Small camp · ${where}`, kind: 'Small camp', cat: 'Small camps', vis: t });
       else if (t === 'Church') P.push({ ...base, icon: 'church', sc: .95, label: name === 'Rats' ? 'Church (rats)' : 'Church', sub: `Church · ${where}`, kind: 'Church', cat: 'Churches', vis: t });
       else if (t === 'Township') P.push({ ...base, icon: 'township', sc: 1.1, label: 'Township', sub: `Township · ${where}`, kind: 'Township', cat: 'Townships', vis: t });
       else {
@@ -1209,6 +1341,11 @@ window.NRR = (() => {
       const kindName = kind === 'field' ? 'Field boss' : kind;
       P.push({ slot: 'fx' + i, q: 1, x, y, icon, sc: kind === 'field' ? .8 : 1.1, label: name, sub: `${kindName} · ${se}`, kind: kindName, where: se, cat: 'Shifting Earth', vis: icon });
     });
+    return P.concat(markerPois(s));
+  }
+  // The merchant, Rot Blessing and Frenzy Tower, on either map.
+  function markerPois(s) {
+    const P = [];
     const merchant = V.merchant[s[67]];
     if (merchant && G.merchant[merchant]) P.push({ slot: 'merchant', x: G.merchant[merchant][0], y: G.merchant[merchant][1], icon: 'merchant', sc: .8, label: 'Merchant', sub: `Scale-Bearing Merchant · ${merchant}`, kind: 'Merchant', where: merchant, cat: 'Other', vis: 'merchant' });
     const bless = V.blessing[s[65]];
@@ -1243,13 +1380,17 @@ window.NRR = (() => {
     g.__xy = [p.x, p.y];
     let shape;
     if (p.icon) {
-      shape = el('image', { preserveAspectRatio: 'xMidYMid meet' }, g);
+      shape = el('image', { preserveAspectRatio: 'xMidYMid meet', class: 'ic-' + p.icon }, g);
       setHref(shape, `icons/${p.icon}.webp`);
+    } else if (p.diamond) {
+      shape = el('path', { class: 'diamond' }, g);
+    } else if (p.textOnly) {
+      shape = el('circle', { class: 'hitarea' }, g);   // the label alone shows; this just takes taps
     } else {
       shape = el('circle', { class: 'dotcamp' }, g);
     }
     let txt = null;
-    if (o.label && p.label) {
+    if (o.label && p.label && !p.quiet) {
       txt = el('text', { class: 'lbl' + (p.anchor ? ' side-' + p.anchor : '') + (p.tone ? ' ' + p.tone : '') }, g);
       (p.oneLine ? [p.label] : lines(p.label, p.multi)).forEach((ln, i) => {
         const t = el('tspan', { x: 0, dy: i ? '1.05em' : '0' }, txt);
@@ -1259,16 +1400,17 @@ window.NRR = (() => {
     poiEls.push({ g, shape, txt, p });
   }
   function drawRings(s) {
-    [[s[8], s[5], 1], [s[9], s[6], 2]].forEach(([ci, bi, n]) => {
+    [[s[8], 1], [s[9], 2]].forEach(([ci, n]) => {
       const name = V.circle[ci], pos = name && G.circle[name];
       if (!pos) return;
+      const boss = nightBoss(s, n);
       const g = el('g', { class: `nring n${n} poi` }, L.rings);
-      g.__tip = { label: `Night ${n}: ${V.boss[bi]}`, sub: `Final circle · ${name}` };
+      g.__tip = { label: `Night ${n}: ${boss}`, sub: `Final circle · ${name}` };
       g.__xy = pos;
       el('circle', { class: 'glow', cx: pos[0], cy: pos[1], r: 54 }, g);
       el('circle', { class: 'line', cx: pos[0], cy: pos[1], r: 54 }, g);
       const t = el('text', { class: 'lbl ringlbl', x: pos[0], y: pos[1] }, g);
-      const ls = lines(`${n}. ${V.boss[bi]}`);
+      const ls = lines(`${n}. ${boss}`);
       ls.forEach((ln, i) => {
         const sp = el('tspan', { x: pos[0], dy: i ? '1.05em' : `${(-(ls.length - 1) / 2 * 1.05 + 0.35).toFixed(2)}em` }, t);
         sp.textContent = ln;
@@ -1307,7 +1449,7 @@ window.NRR = (() => {
     hideTip();
     let m = '';
     if (d.phase === 'nl') {
-      for (let i = 1; i < V.spawn.length; i++) drawSpawn(i, 'preview');
+      for (const i of SPAWNS_ON[S.se] || []) drawSpawn(i, 'preview');
       m = '<div>Choose your Nightlord to start</div>';
     } else if (d.phase === 'spawn') {
       for (const i of validSpawns(d.cands)) drawSpawn(i, 'pick');
@@ -1369,6 +1511,12 @@ window.NRR = (() => {
         e.shape.setAttribute('x', (-s / 2).toFixed(1));
         e.shape.setAttribute('y', (-s / 2).toFixed(1));
         half = w >= h ? s * h / w / 2 : s / 2;
+      } else if (e.p.diamond) {
+        half = base * .3 * e.p.sc;
+        e.shape.setAttribute('d', `M0 ${(-half).toFixed(1)}L${half.toFixed(1)} 0L0 ${half.toFixed(1)}L${(-half).toFixed(1)} 0Z`);
+      } else if (e.p.textOnly) {
+        half = 0;
+        e.shape.setAttribute('r', (lf * 2.4).toFixed(1));
       } else {
         half = Math.min(4.5 * u, base * .3);
         e.shape.setAttribute('r', half.toFixed(1));
@@ -1376,6 +1524,7 @@ window.NRR = (() => {
       if (e.txt) {
         if (e.p.anchor === 'start') e.txt.setAttribute('transform', `translate(${(half + 3 * u).toFixed(1)} ${(lf * .35).toFixed(1)})`);
         else if (e.p.anchor === 'end') e.txt.setAttribute('transform', `translate(${(-half - 3 * u).toFixed(1)} ${(lf * .35).toFixed(1)})`);
+        else if (e.p.anchor === 'mid') e.txt.setAttribute('transform', `translate(0 ${(lf * .35 - (e.txt.childNodes.length - 1) / 2 * 1.05 * lf).toFixed(1)})`);
         else e.txt.setAttribute('transform', `translate(0 ${(half * .95 + lf * .85).toFixed(1)})`);
       }
     }
@@ -1552,48 +1701,67 @@ window.NRR = (() => {
   function hideTip() { tip.hidden = true; }
 
   // ---------- pickers ----------
-  nlGrid.innerHTML = V.nl.map((n, i) => `<button class="nl" type="button" data-nl="${i}" aria-pressed="false"><b>${esc(n)}</b><span>${esc(NL_EPI[i])}</span></button>`).join('');
+  nlGrid.innerHTML = V.nl.map((n, i) => `<button class="nl" type="button" data-nl="${i}" aria-pressed="false"><b>${esc(n)}</b><span>${esc(NL_EPI[i])}</span></button>`).join('') +
+    '<button class="nl unknown" type="button" data-nl="-1" aria-pressed="false" hidden><b>Unknown</b><span>Hidden this run</span></button>';
   seRow.innerHTML = SE.map((x, i) => `<button class="se" type="button" data-se="${i}" aria-pressed="false" title="${esc(x.hint)}"><i></i><span>${esc(x.name)}</span></button>`).join('');
   nlGrid.addEventListener('click', e => { const b = e.target.closest('[data-nl]'); if (b) chooseNl(+b.dataset.nl); });
   seRow.addEventListener('click', e => { const b = e.target.closest('[data-se]'); if (b) chooseSe(+b.dataset.se); });
   nlNow.addEventListener('click', () => { nlOpen = true; renderPickers(); });
+  const donBtn = $('donBtn');
+  donBtn.addEventListener('click', () => setDon(!S.don));
   function renderPickers() {
-    for (const b of nlGrid.children) b.setAttribute('aria-pressed', String(+b.dataset.nl === S.nl));
+    for (const b of nlGrid.children) {
+      b.setAttribute('aria-pressed', String(+b.dataset.nl === S.nl));
+      if (b.dataset.nl === '-1') b.hidden = !S.don;
+    }
+    donBtn.setAttribute('aria-pressed', String(!!S.don));
     for (const b of seRow.children) b.setAttribute('aria-pressed', String(+b.dataset.se === S.se));
     nlField.classList.toggle('set', S.nl !== null);
     nlField.classList.toggle('open', nlOpen);
-    nlNow.innerHTML = S.nl === null ? '' : `<b>${esc(V.nl[S.nl])}</b><span>${esc(NL_EPI[S.nl])}</span><em>Change</em>`;
+    nlNow.innerHTML = S.nl === null ? '' : `<b>${esc(lordName(S.nl))}</b><span>${esc(S.nl < 0 ? 'Hidden this run' : NL_EPI[S.nl])}</span><em>Change</em>`;
   }
 
   // ---------- card ----------
   function seedChips(c) {
     return `<div class="chips">${c.map(s => `<button class="chip seed" type="button" data-pick="${s[0]}">${pad3(s[0])}</button>`).join('')}</div>`;
   }
+  // Seeds whose map icons all match (it happens on the Great Hollow with the Nightlord hidden): each with the first
+  // things that differ between them, earliest you'd notice first.
+  function tieList(c) {
+    const facts = [
+      s => `Night 1: ${nightBoss(s, 1)} at ${V.circle[s[8]]}`,
+      s => (V.merchant[s[67]] ? `Merchant at ${V.merchant[s[67]]}` : 'No merchant'),
+      s => (isGH(s) ? `Day 2 circle at the ${G.gh.day2[s[F.GHC.day2] - 1][0]}` : ''),
+      s => `${lordName(s[1])}’s seed`,
+    ];
+    const use = facts.filter(f => new Set(c.map(f)).size > 1).slice(0, 2);
+    return `<div class="ties">${c.map(s => `<button class="tie" type="button" data-pick="${s[0]}"><b>${pad3(s[0])}</b><span>${esc(use.map(f => f(s)).filter(Boolean).join(' · '))}</span></button>`).join('')}</div>`;
+  }
   function renderCard(d) {
     let h = '';
-    const nlName = S.nl !== null ? V.nl[S.nl] : '';
+    const nlName = S.nl !== null ? lordName(S.nl) : '';
     if (d.phase === 'nl') {
       h = `<h2>Choose your Nightlord</h2>
-        <p>The finder narrows Limveld down to one of 320 seeds:</p>
+        <p>The finder narrows your map down to one of ${SEEDS.length} seeds, on Limveld or the Great Hollow:</p>
         <ol class="steps">
-          <li><span><b>Nightlord</b> you’re facing. It’s remembered for next time.</span></li>
-          <li><span><b>Shifting Earth</b>, if your map has one.</span></li>
+          <li><span><b>Nightlord</b> you’re facing. It’s remembered for next time. In <b>Depth of Night</b>, switch that on first: it adds the base-game Nightlords’ Depth of Night seeds, and lets you pick <b>Unknown</b> when the Nightlord is hidden.</span></li>
+          <li><span><b>Shifting Earth</b> or the <b>Great Hollow</b>, if your map is one of them.</span></li>
           <li><span><b>Spawn point</b>: tap where you landed.</span></li>
           <li><span><b>One or two icons</b> the finder asks you to check on your map.</span></li>
         </ol>
-        ${R ? '<p>To get a route for days 1 and 2 as well, set your Nightfarer and relics on the <b>Loadout</b> tab, and any bosses you’re good or bad at on the <b>Bosses</b> tab. They’re remembered for every run.</p>' : ''}`;
+        ${R ? '<p>To get a route for days 1 and 2 on Limveld as well, set your Nightfarer and relics on the <b>Loadout</b> tab, and any bosses you’re good or bad at on the <b>Bosses</b> tab. They’re remembered for every run.</p>' : ''}`;
     } else if (d.phase === 'spawn') {
       const sp = validSpawns(d.cands);
       h = `<div class="count"><b>${d.cands.length}</b> possible seeds · ${esc(nlName)} · ${esc(SE[S.se].long)}</div>
         <h2>Tap where you landed</h2>
-        <p>The gold markers are the spawn points this Nightlord uses on this map. You can also pick one by name.</p>
+        <p>The gold markers are the spawn points ${S.nl < 0 ? 'the Nightlords use' : 'this Nightlord uses'} on this map. You can also pick one by name.</p>
         <div class="chips">${sp.map(i => `<button class="chip" type="button" data-spawn="${i}">${esc(V.spawn[i])}</button>`).join('')}</div>
         <button class="linkbtn" type="button" data-act="nospawn">I don’t know where I landed</button>`;
     } else if (d.phase === 'question') {
       const q = d.q, where = slotPos(q.kind, q.j)[0];
       const opts = q.options.map((o, i) => {
-        const art = TYPE_ICON[o] ? `<img src="icons/${TYPE_ICON[o]}.webp" alt="">` : '<i class="noicon" aria-hidden="true"></i>';
-        const name = o === 'Small Camp' ? 'Small camp<small>no icon</small>' : esc(o);
+        const art = TYPE_ICON[o] ? `<img src="icons/${TYPE_ICON[o]}.webp" alt="">` : `<i class="noicon${o === 'Nothing' ? ' empty' : ''}" aria-hidden="true"></i>`;
+        const name = o === 'Small Camp' ? 'Small camp<small>no icon</small>' : o === 'Nothing' ? 'Nothing<small>no icon</small>' : esc(o);
         return `<button class="ans" type="button" data-ans="${esc(o)}"><kbd>${i + 1}</kbd>${art}<span>${name}</span></button>`;
       }).join('');
       const landed = S.spawn > 0 ? ` · landed ${esc(V.spawn[S.spawn])}` : '';
@@ -1604,28 +1772,36 @@ window.NRR = (() => {
         <button class="linkbtn" type="button" data-act="skip">Not sure, ask about another spot</button>
         ${d.cands.length <= 12 ? `<div class="cands"><span class="eyebrow">Still possible</span>${seedChips(d.cands)}</div>` : ''}`;
     } else if (d.phase === 'stuck') {
+      // Either every question left was skipped, or the seeds put the very same icons on the in-game map.
+      const tie = !F.bestQuestion(d.cands, { ...S, skipped: [] });
       h = `<div class="count"><b>${d.cands.length}</b> seeds left</div>
         <h2>Pick your seed</h2>
-        <p>There’s nothing left to ask that you haven’t skipped. Tap a seed to see its map, or undo to answer a question instead.</p>
-        ${seedChips(d.cands)}`;
+        ${tie
+          ? `<p>These seeds put the same icons on your in-game map, so there’s nothing more to ask. Here’s what tells them apart: tap the one that fits once you know, or any of them to see its map.</p>${tieList(d.cands)}`
+          : `<p>There’s nothing left to ask that you haven’t skipped. Tap a seed to see its map, or undo to answer a question instead.</p>${seedChips(d.cands)}`}`;
     } else if (d.phase === 'none') {
-      h = `<h2>No seed matches</h2>
-        <p>That combination doesn’t fit any known layout for ${esc(nlName)} on this map. Undo the last step and check the spot again, or start a new run.</p>
-        <div class="row"><button class="btn primary" type="button" data-act="undo">Undo last step</button><button class="btn" type="button" data-act="new">New run</button></div>`;
+      h = d.donWould
+        ? `<h2>No seed matches</h2>
+          <p>That fits one of ${esc(nlName)}’s Depth of Night seeds. If you’re playing Depth of Night, switch it on to keep going.</p>
+          <div class="row"><button class="btn primary" type="button" data-act="don">Switch on Depth of Night</button><button class="btn" type="button" data-act="undo">Undo last step</button></div>`
+        : `<h2>No seed matches</h2>
+          <p>That combination doesn’t fit any known layout for ${S.nl < 0 ? 'any Nightlord' : esc(nlName)} on this map. Undo the last step and check the spot again, or start a new run.</p>
+          <div class="row"><button class="btn primary" type="button" data-act="undo">Undo last step</button><button class="btn" type="button" data-act="new">New run</button></div>`;
     } else {
       const s = d.seed, id = pad3(s[0]);
-      const ev = eventText(s), castle = V.castle[s[10]];
+      const ev = eventText(s), castle = V.castle[s[10]], gh = isGH(s), xn = extraNight(s);
+      const d2 = gh && G.gh.day2[s[F.GHC.day2] - 1];
       const facts = [
-        ['Night 1', esc(V.boss[s[5]]), `Circle closes at ${esc(V.circle[s[8]])}`],
-        ['Night 2', esc(V.boss[s[6]]), `Circle closes at ${esc(V.circle[s[9]])}`],
-        ['Event', esc(ev.long), ''],
-        ['Castle', castle ? esc(castle) : 'None on this map', castle ? `Basement: ${esc(V.field[s[45]])} · Roof: ${esc(V.field[s[46]])}` : ''],
+        ['Night 1', esc(nightBoss(s, 1)), `Circle closes at ${esc(V.circle[s[8]])}`],
+        ['Night 2', esc(nightBoss(s, 2)), d2 ? `Fought at the ${esc(V.circle[s[9]])}. The day 2 circle closes at the ${esc(d2[0])}` : `Circle closes at ${esc(V.circle[s[9]])}`],
+        ['Event', xn ? `None. ${esc(V.boss[s[7]])} joins night ${xn}` : esc(ev.long), ''],
       ];
+      if (!gh) facts.push(['Castle', castle ? esc(castle) : 'None on this map', castle ? `Basement: ${esc(V.field[s[45]])} · Roof: ${esc(V.field[s[46]])}` : '']);
       if (V.merchant[s[67]]) facts.push(['Merchant', 'Scale-Bearing Merchant', esc(V.merchant[s[67]])]);
       if (V.blessing[s[65]]) facts.push(['Blessing', 'Rot Blessing', esc(V.blessing[s[65]])]);
       if (V.frenzy[s[66]]) facts.push(['Tower', 'Frenzy Tower', esc(V.frenzy[s[66]])]);
       const groups = new Map();
-      (d.pois || []).forEach((p, i) => { if (!groups.has(p.cat)) groups.set(p.cat, []); groups.get(p.cat).push([p, i]); });
+      (d.pois || []).forEach((p, i) => { if (p.nolist) return; if (!groups.has(p.cat)) groups.set(p.cat, []); groups.get(p.cat).push([p, i]); });
       const list = CAT_ORDER.filter(c => groups.has(c)).map(c => `<h3>${esc(c === 'Shifting Earth' ? V.se[s[2]] : c)}</h3><ul>${groups.get(c).map(([p, i]) =>
         `<li><button type="button" data-go="${i}"><span>${esc(p.label)}</span><span>${esc(p.where)}</span></button></li>`).join('')}</ul>`).join('');
       const url = `https://thefifthmatt.github.io/nightreign/${V.nl[s[1]].toLowerCase()}/${id}.html`;
@@ -1663,6 +1839,7 @@ window.NRR = (() => {
     else if (ds.act === 'routemap') showRouteOnMap();
     else if (ds.act === 'full') setFull(true);
     else if (ds.act === 'nospawn') commit(s => { s.spawn = -1; });
+    else if (ds.act === 'don') setDon(true);
     else if (ds.act === 'skip') skip();
     else if (ds.act === 'undo') undo();
     else if (ds.act === 'new') newRun();
@@ -1777,6 +1954,7 @@ window.NRR = (() => {
     $('tabBossSub').textContent = nb ? `${nb} set` : RISK[lo.risk + 1];
     const s = cur.phase === 'result' ? cur.seed : null, r = s && routes.get(s[0]), plan = footPlans(), id = s ? `Seed ${pad3(s[0])}` : '';
     const note = !s ? 'Saved on this device'
+      : isGH(s) ? `${id} · routes cover Limveld only`
       : !lo.nf ? `${id} · pick a Nightfarer to plan it`
       : planning && planning.seed === s[0] ? `${id} · planning…`
       : !r ? `${id} · not planned yet`
@@ -1788,7 +1966,7 @@ window.NRR = (() => {
   }
   // The footer button plans the seed's route when there's a seed, a Nightfarer and no up-to-date plan for them.
   function footPlans() {
-    if (!R || cur.phase !== 'result' || !lo.nf) return false;
+    if (!R || cur.phase !== 'result' || !lo.nf || isGH(cur.seed)) return false;
     const r = routes.get(cur.seed[0]);
     return !(planning && planning.seed === cur.seed[0]) && (!r || r.key !== loKey());
   }
@@ -2016,7 +2194,7 @@ window.NRR = (() => {
     });
   }
   function startPlan() {
-    if (!R || cur.phase !== 'result') return;
+    if (!R || cur.phase !== 'result' || isGH(cur.seed)) return;
     if (!lo.nf) { setTab('loadout'); return; }
     const s = cur.seed;
     if (planning && planning.seed === s[0]) return;
@@ -2102,6 +2280,10 @@ window.NRR = (() => {
   function renderRoute() {
     const box = $('routeBox');
     if (!box || !R || cur.phase !== 'result') return;
+    if (isGH(cur.seed)) {
+      box.innerHTML = '<div class="route-top"><span class="eyebrow">Route for days 1 and 2</span></div><p>The route planner only knows Limveld so far. The map shows every boss, building and cart on this Great Hollow seed.</p>';
+      return;
+    }
     const s = cur.seed, r = routes.get(s[0]), busy = !!planning && planning.seed === s[0];
     let h = `<div class="route-top"><span class="eyebrow">Route for days 1 and 2</span><span class="links"><button class="linkbtn" type="button" data-tab-go="loadout">Loadout</button><button class="linkbtn" type="button" data-tab-go="bosses">Bosses</button></span></div>`;
     if (!r) {
@@ -2268,10 +2450,10 @@ window.NRR = (() => {
     lastQ = qk;
   }
   function readHash() {
-    const m = /^#seed-(\d{1,3})$/.exec(location.hash || '');
+    const m = /^#seed-(\d{1,4})$/.exec(location.hash || '');
     const s = m && BY_ID.get(parseInt(m[1], 10));
     if (!s) return false;
-    S = { nl: s[1], se: s[2], spawn: s[3], answers: [], skipped: [], pick: s[0] };
+    S = { nl: s[1], se: s[2], don: S.don || F.donOnly(s), spawn: s[3], answers: [], skipped: [], pick: s[0] };
     return true;
   }
   window.addEventListener('hashchange', () => {

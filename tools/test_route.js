@@ -1,4 +1,5 @@
-// Runs the route planner (window.NRR in index.html) on every seed with a few loadouts and checks each plan:
+// Runs the route planner (window.NRR in index.html) on every Limveld seed (it doesn't plan the Great Hollow yet)
+// with a few loadouts and checks each plan:
 // day 1 opens by clearing the spawn up to Lv 2, every stop fits before the Night's Tide covers it, meets its level
 // requirement (personal boss levels included), has a Stonesword Key when it's an evergaol, no place is visited twice,
 // and each day reaches its night boss circle by 14:00. It also counts how often bosses marked Avoid are still fought.
@@ -18,6 +19,9 @@ for (const name of ['NRF', 'NRR']) {
   vm.runInContext(m[1], ctx);
 }
 const { NR, NRR } = ctx.window;
+const GH = NR.vocab.se.indexOf('Great Hollow');
+const SEEDS = NR.seeds.filter(s => s[2] !== GH);
+if (NR.seeds.filter(s => s[2] === GH).some(s => NRR.nodes(s).length)) { console.error('test_route: the planner routes a Great Hollow seed'); process.exit(1); }
 const R = NRR.RELIC;
 const LOADOUTS = [
   { label: 'Wylder trio, no relics', lo: { nf: 'Wylder', party: 3, risk: 0, relics: [] } },
@@ -38,7 +42,7 @@ let failures = 0;
 const fail = (msg) => { if (failures++ < 25) console.error('  FAIL ' + msg); };
 for (const { label, lo } of LOADOUTS) {
   const stats = { stops: [0, 0], lvl1: [], lvl2: [], gaols: 0, ms: [], avoidOn: 0, avoidHit: 0 };
-  for (const s of NR.seeds) {
+  for (const s of SEEDS) {
     const { meta, input } = NRR.prepare(s, lo);
     const t0 = process.hrtime.bigint();
     const res = NRR.solve(input);
@@ -70,7 +74,7 @@ for (const { label, lo } of LOADOUTS) {
       (i === 0 ? stats.lvl1 : stats.lvl2).push(d.lvl);
     });
   }
-  const n = NR.seeds.length, avg = a => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1);
+  const n = SEEDS.length, avg = a => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1);
   const ms = stats.ms.sort((a, b) => a - b);
   console.log(`${label}: stops/day ${(stats.stops[0] / n).toFixed(1)} + ${(stats.stops[1] / n).toFixed(1)}, ` +
     `level at Night 1 ${avg(stats.lvl1)} (${Math.min(...stats.lvl1)}–${Math.max(...stats.lvl1)}), ` +
@@ -79,4 +83,4 @@ for (const { label, lo } of LOADOUTS) {
     (stats.avoidOn ? `, Avoid bosses fought ${stats.avoidHit} of ${stats.avoidOn} on the maps` : ''));
 }
 if (failures) { console.error(`test_route: ${failures} problem(s)`); process.exit(1); }
-console.log('test_route: all plans valid');
+console.log(`test_route: all plans valid for ${SEEDS.length} Limveld seeds`);
