@@ -1,6 +1,6 @@
 # Nightreign Seed Finder
 
-A single-page tool that identifies which Elden Ring Nightreign map seed you are on. You pick your Nightlord, the map (a Shifting Earth or the Great Hollow) and your spawn point, then answer a few icon questions. The page then shows the full map for that seed.
+A single-page tool that identifies which Elden Ring Nightreign map seed you are on. You pick your Nightlord, the map (a Shifting Earth or the Great Hollow) and your spawn point, then answer a few icon questions. The page then shows the full map for that seed. Over the map it shows what the Nightlord is weak to and, when the run has a special event, a banner naming it.
 
 It covers 520 seeds:
 
@@ -12,6 +12,8 @@ It covers 520 seeds:
 | 1140–1199 | Straghess: the same split as Harmonia |
 
 Seed numbering and the base game's map data come from [thefifthmatt's Nightreign maps](https://thefifthmatt.github.io/nightreign/). The DLC patterns were read from that site's pattern images: place names by text recognition, and icons, carts, merchants and red markers by matching them against the images. The Great Hollow map image was rebuilt from the same images with the markers removed, and the Village, Marsh and cart icons were cut from them.
+
+Nightlord weaknesses come from the damage and status tables on the [Elden Ring wiki](https://eldenring.wiki.gg/wiki/Nightreign:Nightlord). The wiki's pages disagree on the sign of the Balancers' (Harmonia's) damage numbers, so the page only gives their low Sleep resistance.
 
 ## Layout
 

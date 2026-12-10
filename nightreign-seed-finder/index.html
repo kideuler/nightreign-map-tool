@@ -19,6 +19,8 @@
   --gold-wash: rgba(220, 183, 109, .15);
   --rune: #8ea6ff;       /* night circles, focus */
   --ember: #e5583f;      /* errors */
+  --event: #f19a8b;      /* the run's special event, the red of the in-game event marker */
+  --event-rim: rgba(229, 104, 88, .62);
   --label: #f6f1e4;      /* map label fill */
   --label-gold: #f4d690; /* castle enemies label */
   --halo: rgba(8, 10, 16, .92);
@@ -140,14 +142,32 @@ a { color: var(--gold); text-underline-offset: 3px; }
 }
 .stage.zoomed > svg { touch-action: none; }
 .stage.dragging > svg { cursor: grabbing; }
-.map-msg { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; pointer-events: none; z-index: 2; }
+.map-msg {
+  position: absolute; top: 10px; left: 10px; right: 10px; z-index: 2; pointer-events: none;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+}
 .map-msg > div {
   background: rgba(11, 14, 22, .88); border: 1px solid var(--rim); border-radius: 999px;
   padding: 7px 13px; font: 600 14px/1.15 var(--cond); letter-spacing: .03em;
 }
 .map-msg .seedtag { border-radius: 9px; padding: 7px 13px 9px; display: grid; gap: 3px; border-color: rgba(220, 183, 109, .45); }
 .seedtag small { font: 600 11px/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--fog); }
-.seedtag b { font: 700 30px/1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
+.seedtag > b { font: 700 30px/1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
+.seedtag .weak { font: 500 14px/1.15 var(--cond); color: var(--fog); margin-top: 1px; text-wrap: balance; }
+.seedtag .weak em { font-style: normal; font-weight: 600; color: var(--ash); }
+/* The run's special event, kept in sight under the seed tag. It's a button when the event has a place on the map. */
+.map-msg .evt {
+  appearance: none; margin: 0; color: var(--ash); text-align: left; max-width: min(100%, 360px);
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 9px;
+  padding: 7px 13px 8px 8px; border-radius: 9px; font: inherit; letter-spacing: normal;
+  background: rgba(24, 12, 14, .9); border: 1px solid var(--event-rim);
+}
+.map-msg .evt img { width: 28px; height: 28px; display: block; }
+.map-msg .evt small { display: block; font: 600 11px/1 var(--cond); letter-spacing: .2em; text-transform: uppercase; color: var(--event); }
+.map-msg .evt b { display: block; font: 700 17px/1.15 var(--cond); letter-spacing: .02em; margin-top: 3px; }
+.map-msg button.evt { pointer-events: auto; cursor: pointer; grid-template-columns: 28px minmax(0, 1fr) auto; padding-right: 11px; }
+.map-msg button.evt::after { content: "›"; font: 600 24px/1 var(--cond); color: var(--event); }
+.map-msg button.evt:hover { background: rgba(40, 18, 20, .94); }
 .map-tools { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 2; }
 .tool {
   appearance: none; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 8px; cursor: pointer;
@@ -319,8 +339,10 @@ details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 
   }
   .stage.full > svg { touch-action: none; }
   .stage.full .map-msg {
-    top: calc(env(safe-area-inset-top, 0px) + 10px); left: calc(env(safe-area-inset-left, 0px) + 10px); right: auto;
+    top: calc(env(safe-area-inset-top, 0px) + 10px); left: calc(env(safe-area-inset-left, 0px) + 10px);
+    right: calc(env(safe-area-inset-right, 0px) + 10px);
   }
+  .stage.full .map-msg .seedtag { max-width: calc(100% - 170px); }   /* stays clear of New run and Details */
   .stage.full .full-bar {
     display: flex; gap: 6px; position: absolute; z-index: 2;
     top: calc(env(safe-area-inset-top, 0px) + 10px); right: calc(env(safe-area-inset-right, 0px) + 10px);
@@ -386,7 +408,7 @@ details.all li button span:last-child { color: var(--fog); font: 500 13.5px/1.3 
 
     <footer class="foot">
       <p>All 520 seeds: the 10 Nightlords on Limveld and the Great Hollow, Depth of Night included. Seed numbers and layouts come from <a href="https://thefifthmatt.github.io/nightreign/" target="_blank" rel="noopener">thefifthmatt’s Nightreign map patterns</a>; the DLC seeds were read from its map images.</p>
-      <p>Map art: game textures via <a href="https://github.com/RandomAlicia/nightreign-mapgen" target="_blank" rel="noopener">nightreign-mapgen</a>. Fan-made, not affiliated with FromSoftware or Bandai Namco.</p>
+      <p>Map art: game textures via <a href="https://github.com/RandomAlicia/nightreign-mapgen" target="_blank" rel="noopener">nightreign-mapgen</a>. Nightlord weaknesses: the damage tables on the <a href="https://eldenring.wiki.gg/wiki/Nightreign:Nightlord" target="_blank" rel="noopener">Elden Ring wiki</a>. Fan-made, not affiliated with FromSoftware or Bandai Namco.</p>
       <p class="keys">Keys: 1–4 answer · 0 not sure · Z undo · N new run · L names · + − zoom</p>
     </footer>
   </div>
@@ -483,6 +505,21 @@ window.NRF = (() => {
   const BY_ID = new Map(SEEDS.map(s => [s[0], s]));
   const NL_EPI = ['Tricephalos', 'Gaping Jaw', 'Sentient Pest', 'Augur', 'Equilibrious Beast', 'Darkdrift Knight', 'Fissure in the Fog', 'Night Aspect', 'Balancers', 'Dreglord'];
   const NL_BASE = 8;   // Nightlords before this index are the base game's; their DLC patterns need Depth of Night
+  // What each Nightlord is weak to, and the one strong resistance worth knowing when picking up gear. From the
+  // damage-negation and status tables on eldenring.wiki.gg (Nightreign:Nightlord): a negative negation is a weakness.
+  // Harmonia: the pages disagree on the sign of the Balancers' damage numbers, so only their low Sleep resistance is given.
+  const WEAK = [
+    ['holy', 'Resists fire'],                                    // Gladius: holy −35%, fire +50%
+    ['poison', 'Resists lightning'],                             // Adel: poison 154; lightning +50%
+    ['fire', 'Gnoster, the moth, resists magic'],                // Gnoster −40%, Faurtis −35% fire; Gnoster magic +50%
+    ['lightning', 'Resists fire'],                               // Maris: lightning −40%, fire +50%
+    ['holy, fire and madness', ''],                              // Libra: holy −35%, fire −20%, madness 154
+    ['lightning', 'Resists holy'],                               // Fulghor: lightning −20%, holy +30%
+    ['fire', ''],                                                // Caligo: fire −35%
+    ['holy', 'Fire too in the first phase, lightning in the second'],  // Heolstor: holy −35/−20%, fire −20%, lightning −20%
+    ['sleep', ''],                                               // Harmonia: sleep 84
+    ['holy and fire', ''],                                       // Straghess: holy −25%, fire −20%
+  ];
   const SE = [
     { name: 'None', long: 'No Shifting Earth', file: 'default', hint: 'Standard Limveld' },
     { name: 'Mountaintop', long: 'Mountaintop', file: 'mountaintop', hint: 'Snowy mountaintop in the northwest' },
@@ -640,6 +677,25 @@ window.NRF = (() => {
   }
   // A Great Hollow night that a second boss joins with no event behind it (Depth of Night): 1, 2 or 0.
   const extraNight = s => (isGH(s) && !V.event[s[4]] && V.boss[s[7]] && s[F.GHC.extra]) || 0;
+  // The run's special event for the banner over the map, or null. vis names the marker it has on the map, if any.
+  function eventOf(s) {
+    const e = V.event[s[4]], xn = extraNight(s);
+    if (xn) return { when: `Night ${xn}`, what: `Extra boss: ${V.boss[s[7]]}` };
+    if (!e) return null;
+    const m = /^Day (\d) (.+)$/.exec(e);
+    if (!m) return { when: 'Event', what: e, vis: e === 'Frenzy Tower' ? 'frenzy' : e.startsWith('Difficult') ? 'hard-rise' : 'event' };
+    if (m[2] === 'Extra Night Boss') return { when: `Day ${m[1]} event`, what: V.boss[s[7]] ? `Extra night boss: ${V.boss[s[7]]}` : 'Extra night boss' };
+    return { when: `Day ${m[1]} event`, what: m[2], vis: 'event' };
+  }
+  function eventBanner(s, pois) {
+    const e = eventOf(s);
+    if (!e) return '';
+    const at = e.vis ? pois.findIndex(p => p.vis === e.vis) : -1;
+    const inner = `<img src="icons/event.webp" alt=""><span><small>${esc(e.when)}</small><b>${esc(e.what)}</b></span>`;
+    return at >= 0
+      ? `<button class="evt" type="button" data-go="${at}" title="Show it on the map">${inner}</button>`
+      : `<div class="evt">${inner}</div>`;
+  }
   const nightBoss = (s, n) => V.boss[s[n === 1 ? 5 : 6]] + (extraNight(s) === n ? ` and ${V.boss[s[7]]}` : '');
   // What the Great Hollow puts on the map: its fixed buildings, the four church sites, carts, the 24 boss spots,
   // the night bosses listed at the two keeps, and the keep where the day 2 circle closes.
@@ -852,7 +908,9 @@ window.NRF = (() => {
       d.pois = buildPois(s);
       d.pois.forEach(p => drawPoi(p, { label: true }));
       drawSpawn(s[3], 'chosen');
-      m = `<div class="seedtag"><small>${esc(V.nl[s[1]])} seed</small><b>${pad3(s[0])}</b></div>`;
+      const w = WEAK[s[1]];
+      m = `<div class="seedtag"><small>${esc(V.nl[s[1]])} seed</small><b>${pad3(s[0])}</b>${w ? `<span class="weak">Weak to <em>${esc(w[0])}</em></span>` : ''}</div>` +
+        eventBanner(s, d.pois);
     } else {
       const answered = new Set(S.answers.map(a => a.kind + a.j));
       if (d.cands.length) knownPois(d.cands).forEach(p => drawPoi(p, { label: false, typeOnly: true, dim: !answered.has(p.slot), answered: answered.has(p.slot) }));
@@ -988,6 +1046,15 @@ window.NRF = (() => {
   function syncFullUi() { fullBtn.hidden = full || !(narrow.matches && cur.phase === 'result'); }
   narrow.addEventListener('change', () => { if (!narrow.matches) setFull(false); syncFullUi(); });
   fullBtn.addEventListener('click', () => setFull(true));
+  // Zoom to one of the result's places (from the place list or the event banner), full screen on phones.
+  function showPoi(i) {
+    const p = cur.pois && cur.pois[i];
+    if (!p) return;
+    setFull(true);
+    goTo(p.x, p.y);
+    showTip({ label: p.label, sub: p.sub }, [p.x, p.y]);
+  }
+  msg.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) showPoi(+b.dataset.go); });
   $('fullDetails').addEventListener('click', () => { setFull(false); card.scrollIntoView({ block: 'start' }); });
   $('fullNew').addEventListener('click', () => { newRun(); window.scrollTo(0, 0); });
 
@@ -1180,8 +1247,9 @@ window.NRF = (() => {
     } else {
       const s = d.seed, id = pad3(s[0]);
       const ev = eventText(s), castle = V.castle[s[10]], gh = isGH(s), xn = extraNight(s);
-      const d2 = gh && G.gh.day2[s[F.GHC.day2] - 1];
+      const d2 = gh && G.gh.day2[s[F.GHC.day2] - 1], w = WEAK[s[1]];
       const facts = [
+        ...(w ? [['Weak to', esc(w[0][0].toUpperCase() + w[0].slice(1)), esc(w[1])]] : []),
         ['Night 1', esc(nightBoss(s, 1)), `Circle closes at ${esc(V.circle[s[8]])}`],
         ['Night 2', esc(nightBoss(s, 2)), d2 ? `Fought at the ${esc(V.circle[s[9]])}. The day 2 circle closes at the ${esc(d2[0])}` : `Circle closes at ${esc(V.circle[s[9]])}`],
         ['Event', xn ? `None. ${esc(V.boss[s[7]])} joins night ${xn}` : esc(ev.long), ''],
@@ -1214,13 +1282,8 @@ window.NRF = (() => {
     if (ds.spawn) chooseSpawn(+ds.spawn);
     else if (ds.ans) answer(ds.ans);
     else if (ds.pick) pickSeed(+ds.pick);
-    else if (ds.go !== undefined) {
-      const p = cur.pois && cur.pois[+ds.go];
-      if (!p) return;
-      setFull(true);
-      goTo(p.x, p.y);
-      showTip({ label: p.label, sub: p.sub }, [p.x, p.y]);
-    } else if (ds.act === 'full') setFull(true);
+    else if (ds.go !== undefined) showPoi(+ds.go);
+    else if (ds.act === 'full') setFull(true);
     else if (ds.act === 'nospawn') commit(s => { s.spawn = -1; });
     else if (ds.act === 'don') setDon(true);
     else if (ds.act === 'skip') skip();
