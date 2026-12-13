@@ -201,6 +201,10 @@ a { color: var(--gold); text-underline-offset: 3px; }
 #map .poi.dim { opacity: .78; }
 #map .poi.answered image { filter: drop-shadow(0 0 6px rgba(220, 183, 109, .9)); }
 #map image.ic-cart { filter: drop-shadow(0 0 3px rgba(240, 232, 205, .95)); }   /* the pale glow carts have in-game */
+#map image.ic-merchant { filter: drop-shadow(0 0 3px rgba(240, 232, 205, .9)); }
+/* an ordinary merchant: a coin purse on a green disc, unlike any in-game icon so it isn't mistaken for one */
+#map .shopmk circle { fill: #8fd0ad; stroke: #0d1a13; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+#map .shopmk path { fill: #10231a; }
 #map .dotcamp { fill: #efe4c4; stroke: #1a140b; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 #map .diamond { fill: #e0533d; stroke: #1c0c07; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 #map .hitarea { fill: transparent; }
@@ -540,7 +544,7 @@ window.NRF = (() => {
     Fort: 'fort', 'Great Church': 'great-church', Ruins: 'ruins', Camp: 'camp', Village: 'village', Marsh: 'marsh',
     Church: 'church', "Sorcerer's Rise": 'rise', Township: 'township', Cart: 'cart',
   };
-  const CAT_ORDER = ['Castle', 'Forts', 'Great Churches', 'Ruins', 'Camps', 'Villages', 'Marshes', 'Event sites', 'Churches', "Sorcerer's Rises", 'Townships', 'Small camps', 'Carts', 'Evergaols', 'Field bosses', 'Keeps', 'Shifting Earth', 'Other'];
+  const CAT_ORDER = ['Castle', 'Forts', 'Great Churches', 'Ruins', 'Camps', 'Villages', 'Marshes', 'Event sites', 'Churches', "Sorcerer's Rises", 'Townships', 'Small camps', 'Carts', 'Evergaols', 'Field bosses', 'Keeps', 'Shifting Earth', 'Merchants', 'Other'];
   const LABEL_K = 0.36, MAX_ZOOM = 6;
 
   const $ = id => document.getElementById(id);
@@ -743,6 +747,7 @@ window.NRF = (() => {
       // the basement and rooftop bosses sit just below it with their names to either side.
       const sub = ['Castle', V.field[s[45]] && `Basement: ${V.field[s[45]]}`, V.field[s[46]] && `Roof: ${V.field[s[46]]}`].filter(Boolean).join(' · ');
       P.push({ slot: 'castle', q: 1, x: G.castle[0], y: G.castle[1], icon: 'castle', sc: 1.55, label: castle, oneLine: true, anchor: 'start', tone: 'castle-lbl', sub, kind: 'Castle', where: 'Castle', cat: 'Castle', vis: 'castle' });
+      P.push(shop('the castle', G.castle[0], G.castle[1], 'Castle', 'Two merchants', 'Two merchants near the castle', [1.15, .55]));
     }
     G.major.forEach(([where, x, y], i) => {
       const j = 11 + i, v = V.major[s[j]];
@@ -755,6 +760,8 @@ window.NRF = (() => {
       }
       const cat = t === 'Great Church' ? 'Great Churches' : t === 'Ruins' ? 'Ruins' : t === 'Marsh' ? 'Marshes' : t + 's';
       P.push({ slot: 'major' + j, q: 1, x, y, icon: TYPE_ICON[t], sc: 1.15, label: name, sub: `${t} · ${where}`, kind: t, where, cat, vis: t });
+      if (t === 'Fort') P.push(shop('forts', x, y, where, 'Merchant', `Merchant outside the fort · ${where}`));
+      if (t === 'Camp') P.push(shop('camps', x, y, where, 'Merchant', `Merchant by the camp · ${where}`));
     });
     G.minor.forEach(([where, x, y], i) => {
       const j = 27 + i, v = V.minor[s[j]];
@@ -763,7 +770,10 @@ window.NRF = (() => {
       const base = { slot: 'minor' + j, q: 1, x, y, where };
       if (t === 'Small Camp') P.push({ ...base, icon: null, dot: true, sc: 1, label: name === 'Unmarked' ? 'Small camp' : name, sub: `Small camp · ${where}`, kind: 'Small camp', cat: 'Small camps', vis: t });
       else if (t === 'Church') P.push({ ...base, icon: 'church', sc: .95, label: name === 'Rats' ? 'Church (rats)' : 'Church', sub: `Church · ${where}`, kind: 'Church', cat: 'Churches', vis: t });
-      else if (t === 'Township') P.push({ ...base, icon: 'township', sc: 1.1, label: 'Township', sub: `Township · ${where}`, kind: 'Township', cat: 'Townships', vis: t });
+      else if (t === 'Township') {
+        P.push({ ...base, icon: 'township', sc: 1.1, label: 'Township', sub: `Township · ${where}`, kind: 'Township', cat: 'Townships', vis: t });
+        P.push(shop('townships', x, y, where, 'Township merchant', `Rare goods, its own stock · ${where}`));
+      }
       else {
         const hard = t.startsWith('Difficult');
         P.push({ ...base, icon: hard ? 'rise-difficult' : 'rise', sc: 1, label: name, multi: hard, sub: `${t} · ${where}`, kind: t, cat: "Sorcerer's Rises", vis: hard ? 'hard-rise' : 'rise' });
@@ -791,11 +801,16 @@ window.NRF = (() => {
     });
     return P.concat(markerPois(s));
   }
-  // The merchant, Rot Blessing and Frenzy Tower, on either map.
+  // An ordinary merchant that comes with a place (forts, main camps, townships, the castle). Sources say which places
+  // have one but not where it stands, so its icon sits beside the place, `off` icon-widths away, unlabelled.
+  function shop(from, x, y, where, label, sub, off) {
+    return { slot: 'shop', from, x, y, off: off || [.8, -.42], icon: null, shop: true, sc: .5, label, quiet: true, sub, kind: 'Merchant', where, cat: 'Merchants', vis: 'shop' };
+  }
+  // The Scale-Bearing Merchant, Rot Blessing and Frenzy Tower, on either map.
   function markerPois(s) {
     const P = [];
     const merchant = V.merchant[s[67]];
-    if (merchant && G.merchant[merchant]) P.push({ slot: 'merchant', x: G.merchant[merchant][0], y: G.merchant[merchant][1], icon: 'merchant', sc: .8, label: 'Merchant', sub: `Scale-Bearing Merchant · ${merchant}`, kind: 'Merchant', where: merchant, cat: 'Other', vis: 'merchant' });
+    if (merchant && G.merchant[merchant]) P.push({ slot: 'merchant', x: G.merchant[merchant][0], y: G.merchant[merchant][1], icon: 'merchant', sc: .9, label: 'Scale-Bearing Merchant', sub: `Scale-Bearing Merchant · ${merchant}`, kind: 'Scale-Bearing Merchant', where: merchant, cat: 'Merchants', vis: 'merchant' });
     const bless = V.blessing[s[65]];
     if (bless && G.blessing[bless]) P.push({ slot: 'blessing', x: G.blessing[bless][0], y: G.blessing[bless][1], icon: 'blessing', sc: .8, label: 'Rot Blessing', sub: `Rot Blessing · ${bless}`, kind: 'Rot Blessing', where: bless, cat: 'Other', vis: 'blessing' });
     const frenzy = V.frenzy[s[66]];
@@ -830,6 +845,10 @@ window.NRF = (() => {
     if (p.icon) {
       shape = el('image', { preserveAspectRatio: 'xMidYMid meet', class: 'ic-' + p.icon }, g);
       setHref(shape, `icons/${p.icon}.webp`);
+    } else if (p.shop) {
+      shape = el('g', { class: 'shopmk' }, g);
+      el('circle', { r: 10 }, shape);
+      el('path', { d: 'M-3 -6.2h6l-1.5 2.3c3.3 1.3 4.6 4.1 4.6 6.2 0 2.3-2 3.5-6.1 3.5s-6.1-1.2-6.1-3.5c0-2.1 1.3-4.9 4.6-6.2z' }, shape);
     } else if (p.diamond) {
       shape = el('path', { class: 'diamond' }, g);
     } else if (p.textOnly) {
@@ -953,6 +972,10 @@ window.NRF = (() => {
     namesBtn.title = showing ? 'Hide place names (L)' : 'Show place names (L)';
     for (const e of poiEls) {
       let half;
+      if (e.p.off) {
+        e.g.__xy = [e.p.x + e.p.off[0] * base, e.p.y + e.p.off[1] * base];
+        e.g.setAttribute('transform', `translate(${e.g.__xy[0].toFixed(1)} ${e.g.__xy[1].toFixed(1)})`);
+      }
       if (e.p.icon) {
         const s = base * e.p.sc, [w, h] = ICON_WH[e.p.icon] || [1, 1];
         e.shape.setAttribute('width', s.toFixed(1));
@@ -960,6 +983,9 @@ window.NRF = (() => {
         e.shape.setAttribute('x', (-s / 2).toFixed(1));
         e.shape.setAttribute('y', (-s / 2).toFixed(1));
         half = w >= h ? s * h / w / 2 : s / 2;
+      } else if (e.p.shop) {
+        half = base * e.p.sc / 2;
+        e.shape.setAttribute('transform', `scale(${(half / 10).toFixed(3)})`);
       } else if (e.p.diamond) {
         half = base * .3 * e.p.sc;
         e.shape.setAttribute('d', `M0 ${(-half).toFixed(1)}L${half.toFixed(1)} 0L0 ${half.toFixed(1)}L${(-half).toFixed(1)} 0Z`);
@@ -1255,7 +1281,13 @@ window.NRF = (() => {
         ['Event', xn ? `None. ${esc(V.boss[s[7]])} joins night ${xn}` : esc(ev.long), ''],
       ];
       if (!gh) facts.push(['Castle', castle ? esc(castle) : 'None on this map', castle ? `Basement: ${esc(V.field[s[45]])} · Roof: ${esc(V.field[s[46]])}` : '']);
-      if (V.merchant[s[67]]) facts.push(['Merchant', 'Scale-Bearing Merchant', esc(V.merchant[s[67]])]);
+      // Ordinary merchants: one per fort, main camp and township, two at the castle (green purses on the map).
+      const shops = (d.pois || []).filter(p => p.vis === 'shop'), sbm = V.merchant[s[67]];
+      const n = shops.reduce((a, p) => a + (p.from === 'the castle' ? 2 : 1), 0);
+      const from = ['forts', 'camps', 'townships', 'the castle'].filter(f => shops.some(p => p.from === f));
+      const places = from.length > 1 ? from.slice(0, -1).join(', ') + ' and ' + from[from.length - 1] : from[0];
+      if (n) facts.push(['Merchants', `${n} at the ${places}`.replace('the the', 'the'), sbm ? `Plus the Scale-Bearing Merchant: ${esc(sbm)}` : '']);
+      else if (sbm) facts.push(['Merchant', 'Scale-Bearing Merchant', esc(sbm)]);
       if (V.blessing[s[65]]) facts.push(['Blessing', 'Rot Blessing', esc(V.blessing[s[65]])]);
       if (V.frenzy[s[66]]) facts.push(['Tower', 'Frenzy Tower', esc(V.frenzy[s[66]])]);
       const groups = new Map();
